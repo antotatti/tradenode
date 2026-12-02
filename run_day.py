@@ -263,6 +263,14 @@ def elabora_giorno(E, cfg, d, fonte, log):
             testi[s] = t
         if not testi:
             raise RuntimeError("nessun grafico scaricato. Primo errore: %s" % ris["problemi"][0])
+        # troppi download falliti = giornata degradata: meglio non registrarla e riprovare piu' tardi
+        if len(testi) < 0.8 * len(simboli):
+            raise RuntimeError("troppi grafici non scaricati (%d su %d). Primo errore: %s. Riprovo alla prossima esecuzione"
+                               % (len(simboli) - len(testi), len(simboli), ris["problemi"][0]))
+        ok, tot, limite = verifica_dati_seduta(E, testi, d)
+        if ok < 0.7 * tot:
+            raise RuntimeError("dati della seduta %s ancora incompleti: solo %d grafici su %d arrivano almeno fino alle %s. "
+                               "Riprovo alla prossima esecuzione" % (ds, ok, tot, limite.strftime("%H:%M")))
         ris["grafici"] = len(testi)
 
         # 1) chi ha dato il segnale di entrata, e a che ora (rigioco la seduta: --now alle 15:30)
@@ -386,6 +394,24 @@ def elabora_giorno(E, cfg, d, fonte, log):
         shutil.rmtree(lavoro, ignore_errors=True)
 
 
+def verifica_dati_seduta(E, testi, d, soglia_min=20):
+    """Quanti grafici arrivano fino a fine seduta (meno 20 minuti). Protegge dal registrare una giornata
+    mentre Yahoo non ha ancora pubblicato tutte le barre. Nelle mezze giornate Yahoo salta a volte le ultime
+    barre di alcuni titoli: per questo il controllo e' sull'insieme e non sul singolo grafico."""
+    sess = E.session(d)
+    limite = (datetime.datetime.combine(d, sess[1]) - datetime.timedelta(minutes=soglia_min)).time()
+    ok = 0
+    for sym, t in testi.items():
+        try:
+            barre = E.parse_chart(t, sym)["bars"]
+        except Exception:
+            continue
+        orari = [et for et in (E.to_eastern(E.utc_of(b["t"])) for b in barre) if et.date() == d and et.time() < sess[1]]
+        if orari and max(orari).time() >= limite:
+            ok += 1
+    return ok, len(testi), limite
+
+
 def doc_dt(ds, ora):
     h, m = [int(x) for x in ora.split(":")]
     d = datetime.date.fromisoformat(ds)
@@ -441,7 +467,7 @@ def wilson(k, n, z=1.96):
     return (max(0.0, c - m), min(1.0, c + m))
 
 
-def statistiche(righe):
+def statistiche(righe, soglia_taglia=500):
     complete = [r for r in righe if r["esito"] in ("stop", "obiettivo", "chiusura")]
     valide = [r for r in complete if r.get("lista_in_ritardo") != "si"]   # v1.1: lista in ritardo = non conta
     n = len(valide)
@@ -466,6 +492,10 @@ def statistiche(righe):
     st["prima"], st["ultima"] = prima, ultima
     st["settimane"] = ((ultima - prima).days + 1) / 7.0
     st["esiti"] = {k: sum(1 for r in valide if r["esito"] == k) for k in ("stop", "obiettivo", "chiusura")}
+    grandi = [float(r["R_netto"]) for r in valide if int(r["quantita"]) * float(r["ingresso"]) >= soglia_taglia]
+    piccole = [float(r["R_netto"]) for r in valide if int(r["quantita"]) * float(r["ingresso"]) < soglia_taglia]
+    st["taglia"] = {"soglia": soglia_taglia, "grandi": (len(grandi), sum(grandi) / len(grandi) if grandi else None),
+                    "piccole": (len(piccole), sum(piccole) / len(piccole) if piccole else None)}
     return st
 
 
@@ -488,6 +518,11 @@ def blocco_statistiche(st, cfg, titolo):
              "- R medio per operazione, dopo i costi: %s" % it(st["R_medio"], 2),
              "- Risultato netto simulato: %s (R totale %s)" % (usd(st["netto_totale"]), it(st["R_totale"], 1)),
              "- Drawdown massimo: %s $ (limite %s $)" % (it(st["drawdown_usd"], 2), it(dd_max, 0))]
+    tg = st.get("taglia")
+    if tg and tg["grandi"][0] and tg["piccole"][0]:
+        righe.append("- Per taglia (soglia %d $ di controvalore): %d grandi con R medio %s, %d piccole con R medio %s "
+                     "(poche operazioni: solo un'indicazione)" % (
+                         tg["soglia"], tg["grandi"][0], it(tg["grandi"][1], 2), tg["piccole"][0], it(tg["piccole"][1], 2)))
     if st.get("escluse_ritardo"):
         righe.append("- Escluse dal conteggio ufficiale (lista in ritardo): %d operazioni" % st["escluse_ritardo"])
     return "\n".join(righe) + "\n"
@@ -789,6 +824,22 @@ def costruisci_lista(E, cfg, d, adesso_utc, scan_offline, forza=False):
 
 # ---------------------------------------------------------------- comandi
 
+def garantisci_lista(E, cfg, adesso, scan_offline, log):
+    """Se manca la lista per la prossima seduta la prepara, anche quando non c'e' nessun giorno da elaborare.
+    Cosi' una lista fallita una sera viene ritentata alle esecuzioni successive, prima dell'apertura."""
+    ultimo = ultimo_giorno_chiuso(E, adesso, int(cfg["simulazione"]["margine_dopo_chiusura_min"]))
+    nd = prossimo_giorno(E, ultimo)
+    if os.path.exists(os.path.join(DATI, "liste", nd.isoformat() + ".json")):
+        return 0
+    try:
+        nd, esito = costruisci_lista(E, cfg, ultimo, adesso, scan_offline)
+        log("lista per %s preparata: %s" % (nd, esito))
+        return 0
+    except Exception as e:
+        log("ATTENZIONE lista per %s non preparata: %s" % (nd, prima_riga(str(e))))
+        return 2
+
+
 def cmd_sera(a):
     E = carica_entry()
     cfg = carica_config(a.config)
@@ -817,8 +868,8 @@ def cmd_sera(a):
         else:
             giorni = [ultimo]
     if not giorni:
-        log("niente da fare: ultimo giorno gia' elaborato (%s)" % stato.get("ultimo_elaborato"))
-        return 0
+        log("nessuna seduta da elaborare: ultima gia' elaborata (%s)" % stato.get("ultimo_elaborato"))
+        return garantisci_lista(E, cfg, adesso, a.scan_offline, log)
 
     codice = 0
     fatto = None
