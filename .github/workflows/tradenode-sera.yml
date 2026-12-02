@@ -1,11 +1,19 @@
 name: TradeNode sera
 
-# Ogni sera feriale alle 22:30 UTC (dopo la chiusura di Wall Street sia con l'ora legale
-# sia con quella solare). GitHub a volte ritarda o salta le esecuzioni pianificate:
-# il programma recupera da solo i giorni arretrati (vedi README).
+# GitHub esegue le attivita' pianificate con ritardi anche di molte ore (e a volte le salta).
+# Per questo il programma parte in piu' orari: parte il primo che GitHub esegue, gli altri
+# non trovano nulla da fare e finiscono in pochi secondi. Orari in UTC, minuto :41 per evitare
+# i momenti di maggiore traffico.
+#  - sera, dopo la chiusura di Wall Street (21:00 UTC in inverno, 20:00 in estate): 21:41
+#  - notte e primo mattino: 00:41, 02:41, 04:41, 06:41, 08:41
+#  - prima dell'apertura (14:30 UTC in inverno, 13:30 in estate): 10:41 e 12:41, ultimo
+#    tentativo per avere pronta la lista del giorno
+# Il programma e' fatto per essere rilanciato piu' volte: non crea doppioni.
 on:
   schedule:
-    - cron: "30 22 * * 1-5"
+    - cron: "41 21 * * 1-5"
+    - cron: "41 0,2,4,6,8 * * 2-6"
+    - cron: "41 10,12 * * 1-5"
   workflow_dispatch:
     inputs:
       data:
