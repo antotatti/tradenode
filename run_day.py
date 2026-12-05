@@ -49,6 +49,8 @@ COLONNE_OPERAZIONI = [
 COLONNE_PREMARKET = ["data", "titolo", "fonte", "chiusura_prec", "apertura", "gap_pct", "pm_barre", "pm_volume",
                      "pm_rend_pct", "pm_range_pct", "p0950", "p1555", "rend_pct", "max_su_pct", "max_giu_pct",
                      "dati_scarsi"]
+COLONNE_SEGNALI = ["data", "titolo", "ora_ingresso", "ingresso", "stop", "obiettivo", "rischio_per_azione", "ora_uscita",
+                   "prezzo_uscita", "esito", "R_lordo", "R_netto", "eseguita", "motivo", "lista_in_ritardo"]
 COLONNE_GIORNATE = ["data", "stato", "grafici", "scattati", "operazioni", "scartate", "netto_usd",
                     "R_netto", "lista_in_ritardo", "problemi"]
 
@@ -229,12 +231,12 @@ def simula_uscita(E, barre, giorno, inizio_barra_ingresso, stop, target, flat_by
 
 # ---------------------------------------------------------------- una seduta
 
-def elabora_giorno(E, cfg, d, fonte, log):
+def elabora_giorno(E, cfg, d, fonte, log, scrivi_grafici=True):
     ds = d.isoformat()
     sim = cfg["simulazione"]
     regole = cfg["regole"]
     ris = {"data": ds, "stato": "ok", "grafici": 0, "scattati": 0, "operazioni": [], "scartate": [],
-           "problemi": [], "lista_in_ritardo": False}
+           "problemi": [], "lista_in_ritardo": False, "segnali": []}
     lista = leggi_json(os.path.join(DATI, "liste", ds + ".json"))
     if not lista:
         ris["stato"] = "senza_lista"
@@ -306,7 +308,15 @@ def elabora_giorno(E, cfg, d, fonte, log):
             piano = leggi_json(os.path.join(lavoro, "trader", "plan.json"))
             if rc != 0 or not piano:
                 ris["scartate"].append({"titolo": s, "ora": ora, "fase": "uscita", "motivo": motivo(out, err)})
+                seg = nuovo_segnale(ds, s, ora, None, None, sim, ris["lista_in_ritardo"])
+                seg["motivo"] = "uscita: " + motivo(out, err)
+                ris["segnali"].append(seg)
                 continue
+            barre = E.parse_chart(testi[s], s)["bars"]
+            esito = simula_uscita(E, barre, d, doc["trigger"]["bar_start"], piano["stop"], piano["target"],
+                                  piano["flat_by"])
+            seg = nuovo_segnale(ds, s, ora, piano, esito, sim, ris["lista_in_ritardo"])
+            ris["segnali"].append(seg)
 
             # capitale libero a quest'ora: budget meno le posizioni ancora aperte
             aperte = [e for e in eseguite if e["fine"] > doc_dt(ds, ora)]
@@ -323,6 +333,7 @@ def elabora_giorno(E, cfg, d, fonte, log):
             ordine_doc = leggi_json(os.path.join(lavoro, "trader", "orders.json"))
             if rc != 0 or not dim or not ordine_doc:
                 ris["scartate"].append({"titolo": s, "ora": ora, "fase": "dimensione", "motivo": motivo(out, err)})
+                seg["motivo"] = "dimensione: " + motivo(out, err)
                 continue
             rc, out, err = esegui(lavoro, "trader-risk", "check.py", ["--now", adesso, "--json", "--no-write"])
             rischio = json_da(out)
@@ -333,6 +344,7 @@ def elabora_giorno(E, cfg, d, fonte, log):
             if r0.get("verdict") != "PASS":
                 ris["scartate"].append({"titolo": s, "ora": ora, "fase": "rischio",
                                         "motivo": "; ".join(r0.get("reasons") or ["BLOCK"])})
+                seg["motivo"] = "rischio: " + "; ".join(r0.get("reasons") or ["BLOCK"])
                 continue
 
             # passata: la "piazzo" solo sul registro simulato (nessun broker, nessun ordine vero)
@@ -342,9 +354,7 @@ def elabora_giorno(E, cfg, d, fonte, log):
                              "side": "buy", "kind": "entry", "qty": qty, "max_loss": perdita_max,
                              "stop": piano["stop"], "source": "paper-sim"})
 
-            barre = E.parse_chart(testi[s], s)["bars"]
-            esito = simula_uscita(E, barre, d, doc["trigger"]["bar_start"], piano["stop"], piano["target"],
-                                  piano["flat_by"])
+            seg["eseguita"] = "si"
             if esito is None:
                 ris["problemi"].append("%s: nessuna barra dopo l'ingresso, operazione non valutata" % s)
                 continue
@@ -386,12 +396,30 @@ def elabora_giorno(E, cfg, d, fonte, log):
                 "lista_in_ritardo": "si" if ris["lista_in_ritardo"] else "no", "nota": nota,
             })
             # grafico salvato solo per le operazioni (si puo' ricontrollare dopo)
-            os.makedirs(os.path.join(DATI, "grafici", ds), exist_ok=True)
-            with gzip.open(os.path.join(DATI, "grafici", ds, s + ".json.gz"), "wt", encoding="utf-8") as g:
-                g.write(testi[s])
+            if scrivi_grafici:
+                os.makedirs(os.path.join(DATI, "grafici", ds), exist_ok=True)
+                with gzip.open(os.path.join(DATI, "grafici", ds, s + ".json.gz"), "wt", encoding="utf-8") as g:
+                    g.write(testi[s])
         return ris
     finally:
         shutil.rmtree(lavoro, ignore_errors=True)
+
+
+def nuovo_segnale(ds, s, ora, piano, esito, sim, in_ritardo):
+    """Una riga per ogni segnale di entrata, eseguito o no. Il risultato in R non dipende dalla dimensione
+    della posizione, quindi si puo' misurare anche per i segnali che il bot non prende (poco capitale, limiti)."""
+    seg = {"data": ds, "titolo": s, "ora_ingresso": ora, "ingresso": "", "stop": "", "obiettivo": "",
+           "rischio_per_azione": "", "ora_uscita": "", "prezzo_uscita": "", "esito": "non_simulabile", "R_lordo": "",
+           "R_netto": "", "eseguita": "no", "motivo": "", "lista_in_ritardo": "si" if in_ritardo else "no"}
+    if piano:
+        ingresso, rischio_az = float(piano["entry"]), float(piano["risk_per_share"])
+        seg.update(ingresso=ingresso, stop=piano["stop"], obiettivo=piano["target"], rischio_per_azione=rischio_az)
+        if esito:
+            tipo, prezzo, fine = esito
+            seg.update(ora_uscita=fine.strftime("%H:%M"), prezzo_uscita=round(prezzo, 2), esito=tipo,
+                       R_lordo=round((prezzo - ingresso) / rischio_az, 3),
+                       R_netto=round((prezzo - ingresso - float(sim["costo_per_azione_usd"])) / rischio_az, 3))
+    return seg
 
 
 def verifica_dati_seduta(E, testi, d, soglia_min=20):
@@ -434,6 +462,14 @@ def scrivi_csv(percorso, colonne, righe):
         w.writeheader()
         for r in righe:
             w.writerow(r)
+
+
+def salva_segnali(ris):
+    """Sostituisce le righe della stessa data: rilanciare un giorno non crea doppioni."""
+    p = os.path.join(DATI, "diario", "segnali.csv")
+    righe = [r for r in leggi_csv(p) if r["data"] != ris["data"]] + ris.get("segnali", [])
+    righe.sort(key=lambda r: (r["data"], r["ora_ingresso"], r["titolo"]))
+    scrivi_csv(p, COLONNE_SEGNALI, righe)
 
 
 def salva_diario(ris):
@@ -614,9 +650,12 @@ def rapporto_settimanale(d, cfg):
         ps = sum(float(r["tm_p_stop"]) for r in cal) / len(cal)
         ot = sum(1 for r in cal if r["esito"] == "obiettivo") / len(cal)
         os_ = sum(1 for r in cal if r["esito"] == "stop") / len(cal)
+        rho = correlazione_rango([float(r["tm_p_obiettivo"]) for r in cal], [float(r["R_netto"]) for r in cal])
         t += ["- Obiettivo raggiunto: previsto in media %s%%, avvenuto nel %s%% dei casi." % (it(pt * 100, 0), it(ot * 100, 0)),
-              "- Stop toccato: previsto in media %s%%, avvenuto nel %s%% dei casi." % (it(ps * 100, 0), it(os_ * 100, 0))]
-    t += ["", analisi_premarket(), ""]
+              "- Stop toccato: previsto in media %s%%, avvenuto nel %s%% dei casi." % (it(ps * 100, 0), it(os_ * 100, 0)),
+              "- Correlazione tra la previsione e il risultato: %s (su %d operazioni; vicino a zero = la previsione non "
+              "distingue i casi buoni dai cattivi)." % (it(rho, 2), len(cal))]
+    t += ["", analisi_segnali(), "", analisi_premarket(), ""]
     senza = [g["data"] for g in giorni if g["stato"] != "ok"]
     if senza:
         t += ["## Sedute non valutate", "", ", ".join(senza), ""]
@@ -724,6 +763,58 @@ def tabella_gruppi(righe, chiave, ordine):
     for nome in ordine:
         out.append(riga(nome, [r for r in righe if chiave(r) == nome]))
     return "\n".join(out) + "\n"
+
+
+def correlazione_rango(x, y):
+    def rango(v):
+        ordine = sorted(range(len(v)), key=lambda i: v[i])
+        r = [0.0] * len(v)
+        i = 0
+        while i < len(ordine):                    # a parita' di valore, rango medio
+            j = i
+            while j + 1 < len(ordine) and v[ordine[j + 1]] == v[ordine[i]]:
+                j += 1
+            for k in range(i, j + 1):
+                r[ordine[k]] = (i + j) / 2.0
+            i = j + 1
+        return r
+    a, b = rango(x), rango(y)
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    den = math.sqrt(sum((p - ma) ** 2 for p in a) * sum((q - mb) ** 2 for q in b))
+    return sum((p - ma) * (q - mb) for p, q in zip(a, b)) / den if den else 0.0
+
+
+def analisi_segnali():
+    righe = [r for r in leggi_csv(os.path.join(DATI, "diario", "segnali.csv"))
+             if r["esito"] in ("stop", "obiettivo", "chiusura") and r["lista_in_ritardo"] != "si"]
+    t = ["## Tutti i segnali, anche quelli non eseguiti (per imparare piu' in fretta)", ""]
+    if not righe:
+        return "\n".join(t + ["Ancora nessun segnale registrato.", ""])
+    ese = [r for r in righe if r["eseguita"] == "si"]
+    non = [r for r in righe if r["eseguita"] != "si"]
+    def blocco(rs):
+        if not rs:
+            return "nessuno"
+        R = [float(r["R_netto"]) for r in rs]
+        se = statistics.stdev(R) / math.sqrt(len(R)) if len(R) > 1 else 0.0
+        return "%d segnali, R medio %s (errore %s)" % (len(rs), it(statistics.mean(R), 2), it(se, 2))
+    giorni = collections.defaultdict(list)
+    for r in righe:
+        giorni[r["data"]].append(float(r["R_netto"]))
+    medie = [statistics.mean(v) for v in giorni.values()]
+    se_g = statistics.stdev(medie) / math.sqrt(len(medie)) if len(medie) > 1 else 0.0
+    n = len(righe)
+    es = {k: sum(1 for r in righe if r["esito"] == k) for k in ("stop", "obiettivo", "chiusura")}
+    t += ["Ogni segnale di entrata viene simulato fino a fine giornata, anche quando il bot non lo prende per mancanza di "
+          "capitale o per il limite di operazioni. Il risultato in R non dipende dalla dimensione della posizione. "
+          "Non cambia nessuna decisione del bot: serve a misurare il segnale con piu' casi.", "",
+          "- Tutti: %s" % blocco(righe), "- Eseguiti: %s" % blocco(ese), "- Non eseguiti: %s" % blocco(non),
+          "- Esiti di tutti: %s%% stop, %s%% obiettivo, %s%% chiusura forzata" % (
+              it(es["stop"] / n * 100, 0), it(es["obiettivo"] / n * 100, 0), it(es["chiusura"] / n * 100, 0)),
+          "- Giorno per giorno (il dato piu' onesto, perche' i segnali dello stesso giorno si muovono insieme): "
+          "R medio %s (errore %s) su %d giorni, di cui %d positivi" % (
+              it(statistics.mean(medie), 2), it(se_g, 2), len(medie), sum(1 for m in medie if m > 0)), ""]
+    return "\n".join(t)
 
 
 def analisi_premarket():
@@ -898,6 +989,7 @@ def cmd_sera(a):
         except Exception as e:
             ris["premarket"] = {"errore": prima_riga(str(e))}
             log("   ATTENZIONE pre-apertura: %s" % prima_riga(str(e)))
+        salva_segnali(ris)
         salva_diario(ris)
         tutte = leggi_csv(os.path.join(DATI, "diario", "operazioni.csv"))
         scrivi_testo(os.path.join(DATI, "rapporti", "giornalieri", d.isoformat() + ".md"),
@@ -931,6 +1023,42 @@ def cmd_stato(a):
     return 0
 
 
+def cmd_segnali_storici(a):
+    """Ricostruisce SOLO il registro dei segnali per i giorni gia' elaborati. Non tocca diario, rapporti e stato.
+    Confronta anche le operazioni rigiocate con quelle ufficiali: se non coincidono lo dice."""
+    E = carica_entry()
+    cfg = carica_config(a.config)
+    fonte = Fonte(E, a.grafici_offline)
+    ufficiali = leggi_csv(os.path.join(DATI, "diario", "operazioni.csv"))
+    giorni = sorted(f[:-5] for f in os.listdir(os.path.join(DATI, "liste")) if f.endswith(".json"))
+    stato = leggi_json(os.path.join(DATI, "stato.json"), {}) or {}
+    ultimo = stato.get("ultimo_elaborato")
+    giorni = [g for g in giorni if (not ultimo or g <= ultimo) and (not a.da or g >= a.da) and (not a.a or g <= a.a)]
+    totale = 0
+    for ds in giorni:
+        d = datetime.date.fromisoformat(ds)
+        if not giorno_di_borsa(E, d):
+            continue
+        try:
+            ris = elabora_giorno(E, cfg, d, fonte, print, scrivi_grafici=False)
+        except RuntimeError as e:
+            print("%s: ATTENZIONE %s: salto questo giorno" % (ds, prima_riga(str(e))))
+            continue
+        if ris["stato"] != "ok":
+            print("%s: %s, salto" % (ds, ris["stato"]))
+            continue
+        salva_segnali(ris)
+        totale += len(ris["segnali"])
+        uff = {r["titolo"]: r for r in ufficiali if r["data"] == ds}
+        rig = {o["titolo"]: o for o in ris["operazioni"]}
+        diff = [t for t in set(uff) | set(rig) if t not in uff or t not in rig
+                or uff[t]["esito"] != rig[t]["esito"] or abs(float(uff[t]["netto_usd"]) - float(rig[t]["netto_usd"])) > 0.011]
+        print("%s: %d segnali, operazioni ufficiali %s" % (ds, len(ris["segnali"]),
+              "RIPRODOTTE" if not diff else "DIVERSE per " + ", ".join(sorted(diff))))
+    print("registro segnali aggiornato: %d segnali in %d giorni" % (totale, len(giorni)))
+    return 0
+
+
 def cmd_premarket(a):
     E = carica_entry()
     stato = leggi_json(os.path.join(DATI, "stato.json"), {}) or {}
@@ -958,6 +1086,10 @@ def main(argv=None):
     p = sub.add_parser("settimana", help="rapporto settimanale")
     p.add_argument("--data", help="un giorno della settimana voluta")
     sub.add_parser("stato", help="statistiche cumulative")
+    p = sub.add_parser("segnali-storici", help="ricostruisce il registro di tutti i segnali per i giorni passati")
+    p.add_argument("--da", help="primo giorno, AAAA-MM-GG")
+    p.add_argument("--a", help="ultimo giorno, AAAA-MM-GG")
+    p.add_argument("--grafici-offline", metavar="CARTELLA", help="grafici salvati invece di Yahoo (prove)")
     p = sub.add_parser("premarket", help="raccoglie le osservazioni pre-apertura per le liste di un giorno")
     p.add_argument("--data", help="giorno di cui prendere la lista, AAAA-MM-GG (default: ultimo elaborato)")
     p.add_argument("--prepost-offline", metavar="CARTELLA", help="grafici con pre-apertura salvati (prove)")
@@ -967,7 +1099,7 @@ def main(argv=None):
         return 1
     try:
         return {"sera": cmd_sera, "settimana": cmd_settimana, "stato": cmd_stato,
-                "premarket": cmd_premarket}[a.cmd](a)
+                "premarket": cmd_premarket, "segnali-storici": cmd_segnali_storici}[a.cmd](a)
     except RuntimeError as e:
         print("ERRORE: %s" % e, file=sys.stderr)
         return 1
