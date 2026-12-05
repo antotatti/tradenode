@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       data:
-        description: "Facoltativo: una seduta precisa da rigiocare, AAAA-MM-GG (vuoto = ciclo normale)"
+        description: "Facoltativo: una seduta da rigiocare (AAAA-MM-GG) oppure la parola segnali-storici. Vuoto = ciclo normale"
         required: false
         default: ""
 
@@ -40,10 +40,12 @@ jobs:
         env:
           DATA_RICHIESTA: ${{ github.event.inputs.data }}
         run: |
-          if [ -n "$DATA_RICHIESTA" ]; then
+          if [ "$DATA_RICHIESTA" = "segnali-storici" ]; then
+            python3 run_day.py segnali-storici
+          elif [ -n "$DATA_RICHIESTA" ]; then
             case "$DATA_RICHIESTA" in
               [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
-              *) echo "Data non valida: usa AAAA-MM-GG"; exit 1 ;;
+              *) echo "Valore non valido: usa AAAA-MM-GG oppure segnali-storici"; exit 1 ;;
             esac
             python3 run_day.py sera --data "$DATA_RICHIESTA"
           else
