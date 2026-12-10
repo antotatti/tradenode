@@ -216,3 +216,16 @@ data,titolo,ora_ingresso,ingresso,stop,obiettivo,rischio_per_azione,ora_uscita,p
 2026-12-08,WELL,10:25,254.69,253.76,256.55,0.93,14:55,253.76,stop,-1.0,-1.022,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
 2026-12-08,COIN,13:15,98.94,97.96,100.9,0.98,15:55,98.71,chiusura,-0.235,-0.255,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
 2026-12-08,CRCL,14:05,47.07,46.35,48.51,0.72,15:55,46.6,chiusura,-0.653,-0.681,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-09,ABBV,09:50,291.3,289.1,295.7,2.2,10:10,289.1,stop,-1.0,-1.009,no,"dimensione: one share of ABBV costs $291.30, more than your cash limit (cash $550.10 in trader/portfolio.json minus the $500 buffer = $50.10 / 291.30). No order.",no
+2026-12-09,IBM,09:50,289.43,286.33,295.63,3.1,10:30,286.33,stop,-1.0,-1.006,si,,no
+2026-12-09,MA,09:50,679.86,675.74,688.1,4.12,14:15,675.74,stop,-1.0,-1.005,no,"dimensione: one share of MA costs $679.86, more than your cash limit (cash $550.10 in trader/portfolio.json minus the $500 buffer = $50.10 / 679.86). No order.",no
+2026-12-09,MSTR,09:50,69.62,68.46,71.94,1.16,14:20,68.46,stop,-1.0,-1.017,si,,no
+2026-12-09,PLTR,09:50,186.59,184.13,191.51,2.46,15:55,188.07,chiusura,0.604,0.596,si,,no
+2026-12-09,REGN,09:50,1066.91,1054.91,1090.91,12.0,10:35,1054.91,stop,-1.0,-1.002,no,"dimensione: one share of REGN costs $1,066.91, more than your cash limit (cash $550.10 in trader/portfolio.json minus the $500 buffer = $50.10 / 1066.91). No order.",no
+2026-12-09,V,09:50,440.21,436.96,446.71,3.25,15:55,439.64,chiusura,-0.175,-0.182,no,"dimensione: one share of V costs $440.21, more than your cash limit (cash $550.10 in trader/portfolio.json minus the $500 buffer = $50.10 / 440.21). No order.",no
+2026-12-09,CMCSA,09:55,27.47,27.21,27.99,0.26,10:20,27.21,stop,-1.0,-1.077,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-09,RBLX,09:55,69.57,68.6,71.51,0.97,10:30,68.6,stop,-1.0,-1.021,no,"dimensione: one share of RBLX costs $69.57, more than your cash limit (cash $550.10 in trader/portfolio.json minus the $500 buffer = $50.10 / 69.57). No order.",no
+2026-12-09,SKHY,09:55,132.49,129.57,138.33,2.92,15:25,129.57,stop,-1.0,-1.007,no,"dimensione: one share of SKHY costs $132.49, more than your cash limit (cash $550.10 in trader/portfolio.json minus the $500 buffer = $50.10 / 132.49). No order.",no
+2026-12-09,SNOW,10:15,299.76,297.1,305.08,2.66,10:25,297.1,stop,-1.0,-1.008,no,"dimensione: one share of SNOW costs $299.76, more than your cash limit (cash $550.10 in trader/portfolio.json minus the $500 buffer = $50.10 / 299.76). No order.",no
+2026-12-09,CSCO,10:45,118.56,117.58,120.52,0.98,15:55,120.4,chiusura,1.878,1.857,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-09,XOM,11:35,164.25,163.24,166.27,1.01,12:45,163.24,stop,-1.0,-1.02,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
