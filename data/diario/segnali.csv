@@ -229,3 +229,9 @@ data,titolo,ora_ingresso,ingresso,stop,obiettivo,rischio_per_azione,ora_uscita,p
 2026-12-09,SNOW,10:15,299.76,297.1,305.08,2.66,10:25,297.1,stop,-1.0,-1.008,no,"dimensione: one share of SNOW costs $299.76, more than your cash limit (cash $550.10 in trader/portfolio.json minus the $500 buffer = $50.10 / 299.76). No order.",no
 2026-12-09,CSCO,10:45,118.56,117.58,120.52,0.98,15:55,120.4,chiusura,1.878,1.857,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
 2026-12-09,XOM,11:35,164.25,163.24,166.27,1.01,12:45,163.24,stop,-1.0,-1.02,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-10,SNOW,09:50,306.79,299.73,320.91,7.06,10:30,299.73,stop,-1.0,-1.003,si,,no
+2026-12-10,APP,10:00,450.86,441.11,470.36,9.75,10:35,441.11,stop,-1.0,-1.002,si,,no
+2026-12-10,MOD,10:30,252.31,251.79,253.35,0.52,15:55,252.89,chiusura,1.115,1.077,si,,no
+2026-12-10,INSM,11:10,170.65,170.54,170.87,0.11,14:45,170.54,stop,-1.0,-1.182,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-10,DIS,12:45,132.98,132.37,134.2,0.61,15:55,132.72,chiusura,-0.426,-0.459,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-10,ABBV,13:20,291.48,289.93,294.58,1.55,15:55,292.27,chiusura,0.51,0.497,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
