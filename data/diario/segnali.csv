@@ -251,3 +251,14 @@ data,titolo,ora_ingresso,ingresso,stop,obiettivo,rischio_per_azione,ora_uscita,p
 2026-12-11,PL,10:50,11.4,10.95,12.3,0.45,15:55,11.69,chiusura,0.633,0.589,no,"dimensione: one share of PL costs $11.40, more than your cash limit (cash $505.81 in trader/portfolio.json minus the $500 buffer = $5.81 / 11.40). No order.",no
 2026-12-11,ALNY,11:20,176.59,175.08,179.61,1.51,12:15,175.08,stop,-1.0,-1.013,si,,no
 2026-12-11,CPRT,11:45,32.35,32.04,32.97,0.31,15:55,32.04,stop,-1.0,-1.065,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-14,AAL,09:50,13.03,12.93,13.23,0.1,09:55,12.93,stop,-1.0,-1.2,no,"dimensione: one share of AAL costs $13.03, more than your cash limit (cash $511.37 in trader/portfolio.json minus the $500 buffer = $11.37 / 13.03). No order.",no
+2026-12-14,C,09:50,108.61,107.87,110.09,0.74,10:35,107.87,stop,-1.0,-1.027,no,"dimensione: one share of C costs $108.61, more than your cash limit (cash $511.37 in trader/portfolio.json minus the $500 buffer = $11.37 / 108.61). No order.",no
+2026-12-14,HBAN,09:50,13.11,12.94,13.45,0.17,11:00,12.94,stop,-1.0,-1.118,si,,no
+2026-12-14,LSCC,09:50,157.51,152.84,166.85,4.67,15:55,156.03,chiusura,-0.317,-0.321,no,"dimensione: one share of LSCC costs $157.51, more than your cash limit (cash $511.37 in trader/portfolio.json minus the $500 buffer = $11.37 / 157.51). No order.",no
+2026-12-14,RBLX,09:50,74.15,73.08,76.29,1.07,10:00,73.08,stop,-1.0,-1.019,no,"dimensione: one share of RBLX costs $74.15, more than your cash limit (cash $511.37 in trader/portfolio.json minus the $500 buffer = $11.37 / 74.15). No order.",no
+2026-12-14,SHOP,09:50,166.79,163.42,173.53,3.37,11:50,163.42,stop,-1.0,-1.006,si,,no
+2026-12-14,SKHY,09:50,132.14,129.57,137.28,2.57,11:05,129.57,stop,-1.0,-1.008,si,,no
+2026-12-14,WDC,09:50,324.05,312.99,346.17,11.06,15:55,317.52,chiusura,-0.59,-0.592,no,"dimensione: one share of WDC costs $324.05, more than your cash limit (cash $550.70 in trader/portfolio.json minus the $500 buffer = $50.70 / 324.05). No order.",no
+2026-12-14,FER,09:55,61.18,60.97,61.6,0.21,13:45,61.6,obiettivo,2.0,1.905,no,"dimensione: one share of FER costs $61.18, more than your cash limit (cash $511.37 in trader/portfolio.json minus the $500 buffer = $11.37 / 61.18). No order.",no
+2026-12-14,NOW,10:25,78.16,77.06,80.36,1.1,12:55,77.06,stop,-1.0,-1.018,no,"dimensione: one share of NOW costs $78.16, more than your cash limit (cash $511.37 in trader/portfolio.json minus the $500 buffer = $11.37 / 78.16). No order.",no
+2026-12-14,AMGN,10:35,475.92,471.07,485.62,4.85,12:30,471.07,stop,-1.0,-1.004,no,"dimensione: one share of AMGN costs $475.92, more than your cash limit (cash $511.37 in trader/portfolio.json minus the $500 buffer = $11.37 / 475.92). No order.",no
