@@ -274,3 +274,16 @@ data,titolo,ora_ingresso,ingresso,stop,obiettivo,rischio_per_azione,ora_uscita,p
 2026-12-15,ANET,11:10,194.31,191.59,199.75,2.72,12:15,191.59,stop,-1.0,-1.007,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
 2026-12-15,APP,11:55,439.14,432.3,452.82,6.84,15:25,432.3,stop,-1.0,-1.003,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
 2026-12-15,LSCC,13:05,160.99,158.19,166.59,2.8,15:20,158.19,stop,-1.0,-1.007,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-16,AMGN,09:50,463.77,461.4,468.51,2.37,10:30,468.51,obiettivo,2.0,1.992,si,,no
+2026-12-16,TJX,09:55,137.7,136.32,140.46,1.38,15:55,139.64,chiusura,1.406,1.391,si,,no
+2026-12-16,RYTM,10:25,127.91,127.69,128.35,0.22,12:20,127.69,stop,-1.0,-1.091,no,"dimensione: one share of RYTM costs $127.91, more than your cash limit (cash $601.34 in trader/portfolio.json minus the $500 buffer = $101.34 / 127.91). No order.",no
+2026-12-16,BAC,12:05,44.33,44.02,44.95,0.31,15:55,44.76,chiusura,1.371,1.306,si,,no
+2026-12-16,MSFT,12:45,425.89,423.0,431.67,2.89,15:55,423.84,chiusura,-0.709,-0.716,no,"dimensione: one share of MSFT costs $425.89, more than your cash limit (cash $587.78 in trader/portfolio.json minus the $500 buffer = $87.78 / 425.89). No order.",no
+2026-12-16,WFC,12:50,73.69,73.07,74.93,0.62,15:55,74.09,chiusura,0.645,0.613,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-16,ANET,13:40,201.84,198.95,207.62,2.89,15:55,205.35,chiusura,1.214,1.208,no,"dimensione: one share of ANET costs $201.84, more than your cash limit (cash $587.78 in trader/portfolio.json minus the $500 buffer = $87.78 / 201.84). No order.",no
+2026-12-16,C,13:40,105.06,104.29,106.6,0.77,15:55,105.36,chiusura,0.39,0.364,no,"dimensione: one share of C costs $105.06, more than your cash limit (cash $587.78 in trader/portfolio.json minus the $500 buffer = $87.78 / 105.06). No order.",no
+2026-12-16,CVX,13:50,192.91,192.08,194.57,0.83,14:40,192.08,stop,-1.0,-1.024,no,"dimensione: one share of CVX costs $192.91, more than your cash limit (cash $587.78 in trader/portfolio.json minus the $500 buffer = $87.78 / 192.91). No order.",no
+2026-12-16,JPM,13:50,291.44,289.43,295.46,2.01,15:55,291.39,chiusura,-0.027,-0.037,no,"dimensione: one share of JPM costs $291.44, more than your cash limit (cash $587.78 in trader/portfolio.json minus the $500 buffer = $87.78 / 291.44). No order.",no
+2026-12-16,COF,14:15,164.01,163.41,165.21,0.6,14:45,163.41,stop,-1.0,-1.033,no,"dimensione: one share of COF costs $164.01, more than your cash limit (cash $587.78 in trader/portfolio.json minus the $500 buffer = $87.78 / 164.01). No order.",no
+2026-12-16,BA,14:45,150.32,149.58,151.8,0.74,15:55,150.45,chiusura,0.176,0.149,no,"dimensione: one share of BA costs $150.32, more than your cash limit (cash $587.78 in trader/portfolio.json minus the $500 buffer = $87.78 / 150.32). No order.",no
+2026-12-16,COP,15:20,123.73,122.95,125.29,0.78,15:55,123.39,chiusura,-0.436,-0.462,no,"dimensione: one share of COP costs $123.73, more than your cash limit (cash $587.78 in trader/portfolio.json minus the $500 buffer = $87.78 / 123.73). No order.",no
