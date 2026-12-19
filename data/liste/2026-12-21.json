@@ -1,0 +1,348 @@
+{
+  "per_data": "2026-12-21",
+  "costruita_il": "2026-12-19T00:52:41Z",
+  "dati_fino_a": "2026-12-18 close",
+  "in_ritardo": false,
+  "universo": 5927,
+  "scansionati": 2056,
+  "falliti": 0,
+  "candidati_totali": 623,
+  "filtri": {
+    "min_price": 5.0,
+    "min_volume": 1000000
+  },
+  "simboli": [
+    "SPCX",
+    "NVDA",
+    "AVGO",
+    "AMZN",
+    "TSLA",
+    "AMD",
+    "BRK.B",
+    "META",
+    "GOOG",
+    "CSCO",
+    "TXN",
+    "PLTR",
+    "PANW",
+    "APP",
+    "V",
+    "ORCL",
+    "CRWV",
+    "IBM",
+    "SHOP",
+    "PG",
+    "PEP",
+    "ASML",
+    "FTNT",
+    "VZ",
+    "ANET",
+    "DIS",
+    "CRM",
+    "ISRG",
+    "CEG",
+    "INTU"
+  ],
+  "hits": [
+    {
+      "symbol": "SPCX",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 154.0,
+      "close_date": "2026-12-18",
+      "rsi": 62.7,
+      "volume": 383203092
+    },
+    {
+      "symbol": "NVDA",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 141.22,
+      "close_date": "2026-12-18",
+      "rsi": 46.1,
+      "volume": 375444553
+    },
+    {
+      "symbol": "AVGO",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 391.05,
+      "close_date": "2026-12-18",
+      "rsi": 67.5,
+      "volume": 99068580
+    },
+    {
+      "symbol": "AMZN",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 264.38,
+      "close_date": "2026-12-18",
+      "rsi": 57.0,
+      "volume": 89533887
+    },
+    {
+      "symbol": "TSLA",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 393.33,
+      "close_date": "2026-12-18",
+      "rsi": 55.3,
+      "volume": 57128895
+    },
+    {
+      "symbol": "AMD",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 512.84,
+      "close_date": "2026-12-18",
+      "rsi": 57.5,
+      "volume": 34842057
+    },
+    {
+      "symbol": "BRK.B",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 576.17,
+      "close_date": "2026-12-18",
+      "rsi": 56.9,
+      "volume": 24576854
+    },
+    {
+      "symbol": "META",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 712.46,
+      "close_date": "2026-12-18",
+      "rsi": 64.5,
+      "volume": 19636729
+    },
+    {
+      "symbol": "GOOG",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 278.61,
+      "close_date": "2026-12-18",
+      "rsi": 48.9,
+      "volume": 48966499
+    },
+    {
+      "symbol": "CSCO",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 130.97,
+      "close_date": "2026-12-18",
+      "rsi": 76.1,
+      "volume": 80802919
+    },
+    {
+      "symbol": "TXN",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 299.9,
+      "close_date": "2026-12-18",
+      "rsi": 56.6,
+      "volume": 28898851
+    },
+    {
+      "symbol": "PLTR",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 204.26,
+      "close_date": "2026-12-18",
+      "rsi": 67.7,
+      "volume": 42080734
+    },
+    {
+      "symbol": "PANW",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 487.45,
+      "close_date": "2026-12-18",
+      "rsi": 70.0,
+      "volume": 15106084
+    },
+    {
+      "symbol": "APP",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 491.71,
+      "close_date": "2026-12-18",
+      "rsi": 72.1,
+      "volume": 13204846
+    },
+    {
+      "symbol": "V",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 428.21,
+      "close_date": "2026-12-18",
+      "rsi": 54.3,
+      "volume": 13847814
+    },
+    {
+      "symbol": "ORCL",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 120.46,
+      "close_date": "2026-12-18",
+      "rsi": 59.2,
+      "volume": 44833691
+    },
+    {
+      "symbol": "CRWV",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 55.51,
+      "close_date": "2026-12-18",
+      "rsi": 57.5,
+      "volume": 94816807
+    },
+    {
+      "symbol": "IBM",
+      "setups": [
+        "bull_flag"
+      ],
+      "price": 276.58,
+      "close_date": "2026-12-18",
+      "rsi": 62.2,
+      "volume": 17918807
+    },
+    {
+      "symbol": "SHOP",
+      "setups": [
+        "bull_flag"
+      ],
+      "price": 165.71,
+      "close_date": "2026-12-18",
+      "rsi": 62.2,
+      "volume": 28474848
+    },
+    {
+      "symbol": "PG",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 174.28,
+      "close_date": "2026-12-18",
+      "rsi": 58.9,
+      "volume": 26090145
+    },
+    {
+      "symbol": "PEP",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 139.37,
+      "close_date": "2026-12-18",
+      "rsi": 52.4,
+      "volume": 28295286
+    },
+    {
+      "symbol": "ASML",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 1434.43,
+      "close_date": "2026-12-18",
+      "rsi": 55.8,
+      "volume": 2592529
+    },
+    {
+      "symbol": "FTNT",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 189.82,
+      "close_date": "2026-12-18",
+      "rsi": 68.3,
+      "volume": 19023856
+    },
+    {
+      "symbol": "VZ",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 50.11,
+      "close_date": "2026-12-18",
+      "rsi": 67.8,
+      "volume": 71900239
+    },
+    {
+      "symbol": "ANET",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 226.2,
+      "close_date": "2026-12-18",
+      "rsi": 68.2,
+      "volume": 15025483
+    },
+    {
+      "symbol": "DIS",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 129.12,
+      "close_date": "2026-12-18",
+      "rsi": 57.8,
+      "volume": 22798097
+    },
+    {
+      "symbol": "CRM",
+      "setups": [
+        "oversold"
+      ],
+      "price": 157.66,
+      "close_date": "2026-12-18",
+      "rsi": 23.6,
+      "volume": 17590968
+    },
+    {
+      "symbol": "ISRG",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 417.49,
+      "close_date": "2026-12-18",
+      "rsi": 49.4,
+      "volume": 6419032
+    },
+    {
+      "symbol": "CEG",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 273.67,
+      "close_date": "2026-12-18",
+      "rsi": 60.4,
+      "volume": 9491367
+    },
+    {
+      "symbol": "INTU",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 277.76,
+      "close_date": "2026-12-18",
+      "rsi": 41.8,
+      "volume": 9233442
+    }
+  ]
+}

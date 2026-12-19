@@ -314,3 +314,26 @@ data,titolo,ora_ingresso,ingresso,stop,obiettivo,rischio_per_azione,ora_uscita,p
 2026-12-17,NOW,11:50,77.86,77.26,79.06,0.6,14:00,79.06,obiettivo,2.0,1.967,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
 2026-12-17,ADBE,12:50,202.79,201.49,205.39,1.3,14:05,201.49,stop,-1.0,-1.015,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
 2026-12-17,CRM,13:25,158.37,157.08,160.95,1.29,15:55,159.39,chiusura,0.791,0.775,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-18,CSCO,09:50,129.79,127.57,134.23,2.22,15:55,130.94,chiusura,0.518,0.509,si,,no
+2026-12-18,MSFT,09:50,446.76,444.14,452.0,2.62,10:10,444.14,stop,-1.0,-1.008,si,,no
+2026-12-18,PLTR,09:50,202.11,197.7,210.93,4.41,15:55,203.85,chiusura,0.395,0.39,no,"dimensione: one share of PLTR costs $202.11, more than your cash limit (cash $517.39 in trader/portfolio.json minus the $500 buffer = $17.39 / 202.11). No order.",no
+2026-12-18,AMZN,10:05,262.24,260.4,265.92,1.84,11:35,265.92,obiettivo,2.0,1.989,no,"dimensione: one share of AMZN costs $262.24, more than your cash limit (cash $517.39 in trader/portfolio.json minus the $500 buffer = $17.39 / 262.24). No order.",no
+2026-12-18,BAC,10:10,46.42,46.26,46.74,0.16,11:05,46.74,obiettivo,2.0,1.875,si,,no
+2026-12-18,CRWD,10:15,257.51,251.99,268.55,5.52,15:55,255.18,chiusura,-0.422,-0.426,no,"dimensione: one share of CRWD costs $257.51, more than your cash limit (cash $517.13 in trader/portfolio.json minus the $500 buffer = $17.13 / 257.51). No order.",no
+2026-12-18,GOOGL,10:25,279.68,277.77,283.5,1.91,15:55,282.78,chiusura,1.623,1.613,no,"dimensione: one share of GOOGL costs $279.68, more than your cash limit (cash $517.13 in trader/portfolio.json minus the $500 buffer = $17.13 / 279.68). No order.",no
+2026-12-18,META,10:25,715.55,710.83,724.99,4.72,15:55,712.2,chiusura,-0.71,-0.714,no,"dimensione: one share of META costs $715.55, more than your cash limit (cash $517.13 in trader/portfolio.json minus the $500 buffer = $17.13 / 715.55). No order.",no
+2026-12-18,GE,10:45,335.03,332.87,339.35,2.16,15:55,338.95,chiusura,1.817,1.808,no,"dimensione: one share of GE costs $335.03, more than your cash limit (cash $517.13 in trader/portfolio.json minus the $500 buffer = $17.13 / 335.03). No order.",no
+2026-12-18,ASML,10:50,1404.76,1397.41,1419.46,7.35,12:05,1419.46,obiettivo,2.0,1.997,no,"dimensione: one share of ASML costs $1,404.76, more than your cash limit (cash $517.13 in trader/portfolio.json minus the $500 buffer = $17.13 / 1404.76). No order.",no
+2026-12-18,JPM,10:50,304.39,302.86,307.45,1.53,15:55,304.46,chiusura,0.046,0.033,no,"dimensione: one share of JPM costs $304.39, more than your cash limit (cash $517.13 in trader/portfolio.json minus the $500 buffer = $17.13 / 304.39). No order.",no
+2026-12-18,MSTR,10:50,57.38,56.33,59.48,1.05,15:55,59.02,chiusura,1.562,1.543,no,"dimensione: one share of MSTR costs $57.38, more than your cash limit (cash $517.13 in trader/portfolio.json minus the $500 buffer = $17.13 / 57.38). No order.",no
+2026-12-18,ARM,11:35,191.51,188.64,197.25,2.87,15:55,194.66,chiusura,1.098,1.091,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-18,AVGO,11:45,390.87,386.3,400.01,4.57,15:55,392.36,chiusura,0.326,0.322,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-18,COHR,11:50,293.36,285.91,308.26,7.45,15:55,294.04,chiusura,0.091,0.089,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-18,INTC,11:50,57.69,57.27,58.53,0.42,14:05,58.53,obiettivo,2.0,1.952,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-18,AMAT,12:05,322.76,318.81,330.66,3.95,15:55,325.44,chiusura,0.678,0.673,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-18,NBIS,12:05,106.55,103.34,112.97,3.21,15:55,106.15,chiusura,-0.125,-0.131,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-18,SKHY,12:05,130.83,129.52,133.45,1.31,15:55,131.59,chiusura,0.576,0.561,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-18,CBRS,12:15,144.4,140.49,152.22,3.91,15:55,142.26,chiusura,-0.547,-0.552,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-18,MRNA,13:05,245.93,235.96,265.87,9.97,15:55,240.26,chiusura,-0.569,-0.571,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-18,MU,13:25,807.52,795.22,832.12,12.3,15:55,801.73,chiusura,-0.471,-0.472,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
+2026-12-18,LRCX,13:30,196.43,194.44,200.41,1.99,15:55,195.17,chiusura,-0.633,-0.643,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no
