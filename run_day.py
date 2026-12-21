@@ -50,7 +50,17 @@ COLONNE_PREMARKET = ["data", "titolo", "fonte", "chiusura_prec", "apertura", "ga
                      "pm_rend_pct", "pm_range_pct", "p0950", "p1555", "rend_pct", "max_su_pct", "max_giu_pct",
                      "dati_scarsi"]
 COLONNE_SEGNALI = ["data", "titolo", "ora_ingresso", "ingresso", "stop", "obiettivo", "rischio_per_azione", "ora_uscita",
-                   "prezzo_uscita", "esito", "R_lordo", "R_netto", "eseguita", "motivo", "lista_in_ritardo"]
+                   "prezzo_uscita", "esito", "R_lordo", "R_netto", "eseguita", "motivo", "lista_in_ritardo",
+                   "R_t1", "R_t15", "R_t3", "R_f14"]
+# Varianti pre-registrate il 19 dicembre 2026, PRIMA di guardare qualunque risultato delle varianti.
+# Sono solo misure: non cambiano nessuna decisione del bot. Colonna del registro -> nome mostrato.
+VARIANTI = [("R_netto", "Base: obiettivo a 2 R, uscita alle 15:55"), ("R_t1", "Obiettivo a 1 R"),
+            ("R_t15", "Obiettivo a 1,5 R"), ("R_t3", "Obiettivo a 3 R"),
+            ("R_f14", "Uscita forzata alle 14:00 (conta solo chi entra prima delle 14:00)"),
+            ("R_dopo1015", "Base, ma solo ingressi dalle 10:15")]
+FINE_ESPLORAZIONE = "2026-12-18"
+INIZIO_CONFERMA = "2026-12-21"
+GIORNI_MINIMI = 10
 COLONNE_GIORNATE = ["data", "stato", "grafici", "scattati", "operazioni", "scartate", "netto_usd",
                     "R_netto", "lista_in_ritardo", "problemi"]
 
@@ -316,6 +326,8 @@ def elabora_giorno(E, cfg, d, fonte, log, scrivi_grafici=True):
             esito = simula_uscita(E, barre, d, doc["trigger"]["bar_start"], piano["stop"], piano["target"],
                                   piano["flat_by"])
             seg = nuovo_segnale(ds, s, ora, piano, esito, sim, ris["lista_in_ritardo"])
+            if esito and esito[0] != "incompleto":
+                seg.update(varianti_segnale(E, barre, d, doc, piano, sim))
             ris["segnali"].append(seg)
 
             # capitale libero a quest'ora: budget meno le posizioni ancora aperte
@@ -410,7 +422,8 @@ def nuovo_segnale(ds, s, ora, piano, esito, sim, in_ritardo):
     della posizione, quindi si puo' misurare anche per i segnali che il bot non prende (poco capitale, limiti)."""
     seg = {"data": ds, "titolo": s, "ora_ingresso": ora, "ingresso": "", "stop": "", "obiettivo": "",
            "rischio_per_azione": "", "ora_uscita": "", "prezzo_uscita": "", "esito": "non_simulabile", "R_lordo": "",
-           "R_netto": "", "eseguita": "no", "motivo": "", "lista_in_ritardo": "si" if in_ritardo else "no"}
+           "R_netto": "", "eseguita": "no", "motivo": "", "lista_in_ritardo": "si" if in_ritardo else "no",
+           "R_t1": "", "R_t15": "", "R_t3": "", "R_f14": ""}
     if piano:
         ingresso, rischio_az = float(piano["entry"]), float(piano["risk_per_share"])
         seg.update(ingresso=ingresso, stop=piano["stop"], obiettivo=piano["target"], rischio_per_azione=rischio_az)
@@ -420,6 +433,23 @@ def nuovo_segnale(ds, s, ora, piano, esito, sim, in_ritardo):
                        R_lordo=round((prezzo - ingresso) / rischio_az, 3),
                        R_netto=round((prezzo - ingresso - float(sim["costo_per_azione_usd"])) / rischio_az, 3))
     return seg
+
+
+def varianti_segnale(E, barre, d, doc, piano, sim):
+    """Stesso segnale, stesso ingresso, stesso stop, ma obiettivo o ora di uscita diversi (solo misura)."""
+    ingresso, stop, rischio = float(piano["entry"]), float(piano["stop"]), float(piano["risk_per_share"])
+    costo = float(sim["costo_per_azione_usd"])
+    def r_netto(es):
+        if not es or es[0] == "incompleto":
+            return ""
+        return round((es[1] - ingresso - costo) / rischio, 3)
+    out = {}
+    for nome, k in (("R_t1", 1.0), ("R_t15", 1.5), ("R_t3", 3.0)):
+        out[nome] = r_netto(simula_uscita(E, barre, d, doc["trigger"]["bar_start"], stop, ingresso + k * rischio,
+                                          piano["flat_by"]))
+    flat14 = min(piano["flat_by"], "14:00")            # stringhe HH:MM: il confronto e' corretto
+    out["R_f14"] = r_netto(simula_uscita(E, barre, d, doc["trigger"]["bar_start"], stop, float(piano["target"]), flat14))
+    return out
 
 
 def verifica_dati_seduta(E, testi, d, soglia_min=20):
@@ -655,7 +685,7 @@ def rapporto_settimanale(d, cfg):
               "- Stop toccato: previsto in media %s%%, avvenuto nel %s%% dei casi." % (it(ps * 100, 0), it(os_ * 100, 0)),
               "- Correlazione tra la previsione e il risultato: %s (su %d operazioni; vicino a zero = la previsione non "
               "distingue i casi buoni dai cattivi)." % (it(rho, 2), len(cal))]
-    t += ["", analisi_segnali(), "", analisi_premarket(), ""]
+    t += ["", analisi_segnali(), "", analisi_varianti(), "", analisi_premarket(), ""]
     senza = [g["data"] for g in giorni if g["stato"] != "ok"]
     if senza:
         t += ["## Sedute non valutate", "", ", ".join(senza), ""]
@@ -814,6 +844,84 @@ def analisi_segnali():
           "- Giorno per giorno (il dato piu' onesto, perche' i segnali dello stesso giorno si muovono insieme): "
           "R medio %s (errore %s) su %d giorni, di cui %d positivi" % (
               it(statistics.mean(medie), 2), it(se_g, 2), len(medie), sum(1 for m in medie if m > 0)), ""]
+    return "\n".join(t)
+
+
+def _per_giorno(righe, colonna):
+    g = collections.defaultdict(list)
+    for r in righe:
+        v = r.get(colonna, "")
+        if v not in ("", None):
+            g[r["data"]].append(float(v))
+    return g
+
+
+def _riassunto(g):
+    medie = [statistics.mean(v) for v in g.values()]
+    n = sum(len(v) for v in g.values())
+    if len(medie) < 2:
+        return {"giorni": len(medie), "segnali": n, "media": None, "errore": None}
+    return {"giorni": len(medie), "segnali": n, "media": statistics.mean(medie),
+            "errore": statistics.stdev(medie) / math.sqrt(len(medie))}
+
+
+def analisi_varianti():
+    tutte = [r for r in leggi_csv(os.path.join(DATI, "diario", "segnali.csv"))
+             if r["esito"] in ("stop", "obiettivo", "chiusura") and r["lista_in_ritardo"] != "si"]
+    t = ["## Varianti del segnale (pre-registrate, solo misura)", "",
+         "Regola fissata il 19 dicembre 2026, prima di guardare i risultati delle varianti: si confrontano 5 varianti "
+         "sugli stessi segnali. Le sedute fino al %s servono a scegliere (esplorazione); la variante con il R medio per "
+         "giorno piu' alto viene poi verificata una sola volta sulle sedute dal %s in poi (conferma), che nessuno ha ancora "
+         "visto. E' 'promettente' solo se, con almeno %d giorni di conferma, il R medio per giorno supera 1,65 volte "
+         "l'errore. Cosi' non si scambia per un vantaggio il caso di aver provato tante strade." % (
+             FINE_ESPLORAZIONE, INIZIO_CONFERMA, GIORNI_MINIMI), ""]
+    if not any(r.get("R_t1", "") != "" for r in tutte):
+        return "\n".join(t + ["Le varianti non sono ancora state calcolate: serve lanciare una volta segnali-storici.", ""])
+    def righe_variante(colonna, righe):
+        if colonna == "R_dopo1015":
+            return _per_giorno([r for r in righe if r["ora_ingresso"] >= "10:15"], "R_netto")
+        return _per_giorno(righe, colonna)
+    def base_stessi(colonna, righe):
+        if colonna in ("R_netto", "R_dopo1015"):      # per questi due il confronto e' la prima riga
+            return None
+        sub = [r for r in righe if r.get(colonna, "") != ""]
+        return _riassunto(_per_giorno(sub, "R_netto"))
+    def fmt(x):
+        return "n/d" if x is None or x["media"] is None else "%s (±%s)" % (it(x["media"], 2), it(x["errore"], 2))
+    def tabella(righe):
+        out = ["| Variante | Segnali | Giorni | R medio per giorno | Base sugli stessi segnali |",
+               "| --- | --- | --- | --- | --- |"]
+        res = {}
+        for colonna, nome in VARIANTI:
+            rs = _riassunto(righe_variante(colonna, righe))
+            res[colonna] = rs
+            b = base_stessi(colonna, righe)
+            out.append("| %s | %d | %d | %s | %s |" % (nome, rs["segnali"], rs["giorni"], fmt(rs), fmt(b) if b else "-"))
+        return "\n".join(out) + "\n", res
+    esp = [r for r in tutte if r["data"] <= FINE_ESPLORAZIONE]
+    con = [r for r in tutte if r["data"] >= INIZIO_CONFERMA]
+    tab_e, res_e = tabella(esp)
+    t += ["### Esplorazione (sedute fino al %s)" % FINE_ESPLORAZIONE, "", tab_e]
+    candidati = {c: v for c, v in res_e.items() if v["media"] is not None and v["giorni"] >= GIORNI_MINIMI}
+    if not candidati:
+        return "\n".join(t + ["Esplorazione ancora insufficiente.", ""])
+    scelta = max(candidati, key=lambda c: candidati[c]["media"])
+    t += ["Variante scelta con la regola fissata: **%s** (R medio per giorno %s in esplorazione)." % (
+        dict(VARIANTI)[scelta], it(candidati[scelta]["media"], 2))]
+    if scelta == "R_netto":
+        t += ["La base batte tutte le varianti: nessuna modifica da verificare."]
+    t += ["", "### Conferma (sedute dal %s)" % INIZIO_CONFERMA, ""]
+    tab_c, res_c = tabella(con)
+    t += [tab_c]
+    v = res_c[scelta]
+    if v["media"] is None or v["giorni"] < GIORNI_MINIMI:
+        t += ["Esito: ancora presto (%d giorni di conferma su %d necessari)." % (v["giorni"], GIORNI_MINIMI), ""]
+    elif v["media"] > 1.65 * v["errore"]:
+        t += ["Esito: **promettente**: R medio per giorno %s (±%s) su %d giorni. Resta una prova su un solo mercato e "
+              "con una simulazione un po' ottimista." % (it(v["media"], 2), it(v["errore"], 2), v["giorni"]), ""]
+    else:
+        t += ["Esito: **non confermata**: R medio per giorno %s (±%s) su %d giorni." % (
+            it(v["media"], 2), it(v["errore"], 2), v["giorni"]), ""]
     return "\n".join(t)
 
 
