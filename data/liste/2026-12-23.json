@@ -1,0 +1,349 @@
+{
+  "per_data": "2026-12-23",
+  "costruita_il": "2026-12-23T01:42:39Z",
+  "dati_fino_a": "2026-12-21 close",
+  "in_ritardo": false,
+  "universo": 5927,
+  "scansionati": 1362,
+  "falliti": 0,
+  "candidati_totali": 319,
+  "filtri": {
+    "min_price": 5.0,
+    "min_volume": 1000000
+  },
+  "simboli": [
+    "AMZN",
+    "AVGO",
+    "META",
+    "SHOP",
+    "PLTR",
+    "CSCO",
+    "ORCL",
+    "PANW",
+    "APP",
+    "NFLX",
+    "ANET",
+    "BAC",
+    "CRM",
+    "NET",
+    "ARM",
+    "GM",
+    "RKLB",
+    "TMO",
+    "GE",
+    "VZ",
+    "FTNT",
+    "VLO",
+    "LNG",
+    "CEG",
+    "WELL",
+    "LSCC",
+    "DDOG",
+    "MPC",
+    "U",
+    "HPE"
+  ],
+  "hits": [
+    {
+      "symbol": "AMZN",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 269.62,
+      "close_date": "2026-12-21",
+      "rsi": 60.9,
+      "volume": 39931937
+    },
+    {
+      "symbol": "AVGO",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 399.79,
+      "close_date": "2026-12-21",
+      "rsi": 69.4,
+      "volume": 24454247
+    },
+    {
+      "symbol": "META",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 722.49,
+      "close_date": "2026-12-21",
+      "rsi": 66.2,
+      "volume": 11948904
+    },
+    {
+      "symbol": "SHOP",
+      "setups": [
+        "breakout_20d",
+        "bull_flag"
+      ],
+      "price": 173.65,
+      "close_date": "2026-12-21",
+      "rsi": 67.2,
+      "volume": 23992828
+    },
+    {
+      "symbol": "PLTR",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 207.04,
+      "close_date": "2026-12-21",
+      "rsi": 68.8,
+      "volume": 17981165
+    },
+    {
+      "symbol": "CSCO",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 131.5,
+      "close_date": "2026-12-21",
+      "rsi": 76.6,
+      "volume": 27649708
+    },
+    {
+      "symbol": "ORCL",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 120.98,
+      "close_date": "2026-12-21",
+      "rsi": 59.7,
+      "volume": 25936442
+    },
+    {
+      "symbol": "PANW",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 493.26,
+      "close_date": "2026-12-21",
+      "rsi": 70.9,
+      "volume": 5837266
+    },
+    {
+      "symbol": "APP",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 496.16,
+      "close_date": "2026-12-21",
+      "rsi": 72.8,
+      "volume": 4716746
+    },
+    {
+      "symbol": "NFLX",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 63.07,
+      "close_date": "2026-12-21",
+      "rsi": 56.8,
+      "volume": 32200021
+    },
+    {
+      "symbol": "ANET",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 230.67,
+      "close_date": "2026-12-21",
+      "rsi": 69.8,
+      "volume": 6338218
+    },
+    {
+      "symbol": "BAC",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 46.9,
+      "close_date": "2026-12-21",
+      "rsi": 46.6,
+      "volume": 30337411
+    },
+    {
+      "symbol": "CRM",
+      "setups": [
+        "oversold"
+      ],
+      "price": 155.35,
+      "close_date": "2026-12-21",
+      "rsi": 22.5,
+      "volume": 8508323
+    },
+    {
+      "symbol": "NET",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 398.0,
+      "close_date": "2026-12-21",
+      "rsi": 65.0,
+      "volume": 2911681
+    },
+    {
+      "symbol": "ARM",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 197.2,
+      "close_date": "2026-12-21",
+      "rsi": 57.8,
+      "volume": 5444515
+    },
+    {
+      "symbol": "GM",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 91.43,
+      "close_date": "2026-12-21",
+      "rsi": 64.9,
+      "volume": 11250442
+    },
+    {
+      "symbol": "RKLB",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 61.12,
+      "close_date": "2026-12-21",
+      "rsi": 57.5,
+      "volume": 16766131
+    },
+    {
+      "symbol": "TMO",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 721.57,
+      "close_date": "2026-12-21",
+      "rsi": 59.7,
+      "volume": 1386467
+    },
+    {
+      "symbol": "GE",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 349.22,
+      "close_date": "2026-12-21",
+      "rsi": 59.3,
+      "volume": 2747526
+    },
+    {
+      "symbol": "VZ",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 50.18,
+      "close_date": "2026-12-21",
+      "rsi": 68.2,
+      "volume": 17607788
+    },
+    {
+      "symbol": "FTNT",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 195.13,
+      "close_date": "2026-12-21",
+      "rsi": 70.3,
+      "volume": 4457530
+    },
+    {
+      "symbol": "VLO",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 360.98,
+      "close_date": "2026-12-21",
+      "rsi": 56.0,
+      "volume": 2385380
+    },
+    {
+      "symbol": "LNG",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 315.28,
+      "close_date": "2026-12-21",
+      "rsi": 55.1,
+      "volume": 2715828
+    },
+    {
+      "symbol": "CEG",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 280.73,
+      "close_date": "2026-12-21",
+      "rsi": 62.9,
+      "volume": 2775038
+    },
+    {
+      "symbol": "WELL",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 255.56,
+      "close_date": "2026-12-21",
+      "rsi": 61.8,
+      "volume": 2996659
+    },
+    {
+      "symbol": "LSCC",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 190.08,
+      "close_date": "2026-12-21",
+      "rsi": 80.2,
+      "volume": 3862822
+    },
+    {
+      "symbol": "DDOG",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 204.14,
+      "close_date": "2026-12-21",
+      "rsi": 57.8,
+      "volume": 3545462
+    },
+    {
+      "symbol": "MPC",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 362.5,
+      "close_date": "2026-12-21",
+      "rsi": 46.8,
+      "volume": 1905156
+    },
+    {
+      "symbol": "U",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 54.13,
+      "close_date": "2026-12-21",
+      "rsi": 60.2,
+      "volume": 12108624
+    },
+    {
+      "symbol": "HPE",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 48.46,
+      "close_date": "2026-12-21",
+      "rsi": 53.8,
+      "volume": 13224218
+    }
+  ]
+}
