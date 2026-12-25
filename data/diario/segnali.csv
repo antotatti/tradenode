@@ -386,3 +386,25 @@ data,titolo,ora_ingresso,ingresso,stop,obiettivo,rischio_per_azione,ora_uscita,p
 2026-12-23,NET,11:20,393.0,388.36,402.28,4.64,15:55,394.52,chiusura,0.328,0.323,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,0.323,0.323,0.323,0.3
 2026-12-23,VLO,11:20,367.76,363.83,375.62,3.93,15:55,366.52,chiusura,-0.316,-0.321,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,-0.321,-0.321,-0.321,0.031
 2026-12-23,ORCL,15:00,118.4,116.97,121.26,1.43,15:55,117.88,chiusura,-0.364,-0.378,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,-0.378,-0.378,-0.378,
+2026-12-24,F,09:50,12.62,12.59,12.68,0.03,10:05,12.68,obiettivo,2.0,1.333,si,,no,0.333,0.833,2.333,1.333
+2026-12-24,FTNT,09:55,203.51,201.39,207.75,2.12,12:55,202.03,chiusura,-0.698,-0.708,no,"dimensione: one share of FTNT costs $203.51, more than your cash limit (cash $570.45 in trader/portfolio.json minus the $500 buffer = $70.45 / 203.51). No order.",no,-0.708,-0.708,-0.708,-0.708
+2026-12-24,MA,09:55,681.41,677.83,688.57,3.58,12:50,683.51,incompleto,0.587,0.581,si,,no,,,,
+2026-12-24,PEP,09:55,140.64,140.16,141.6,0.48,12:50,141.6,obiettivo,2.0,1.958,no,"dimensione: one share of PEP costs $140.64, more than your cash limit (cash $570.45 in trader/portfolio.json minus the $500 buffer = $70.45 / 140.64). No order.",no,0.958,1.458,2.958,1.958
+2026-12-24,RBRK,09:55,142.61,141.06,145.71,1.55,12:50,142.93,incompleto,0.206,0.194,no,"dimensione: one share of RBRK costs $142.61, more than your cash limit (cash $519.19 in trader/portfolio.json minus the $500 buffer = $19.19 / 142.61). No order.",no,,,,
+2026-12-24,VZ,09:55,51.26,51.04,51.7,0.22,12:50,51.38,incompleto,0.545,0.455,si,,no,,,,
+2026-12-24,WELL,09:55,264.08,263.12,266.0,0.96,12:20,266.0,obiettivo,2.0,1.979,no,"dimensione: one share of WELL costs $264.08, more than your cash limit (cash $519.19 in trader/portfolio.json minus the $500 buffer = $19.19 / 264.08). No order.",no,0.979,1.479,,1.979
+2026-12-24,MP,10:00,38.7,37.59,40.92,1.11,12:45,40.92,obiettivo,2.0,1.982,no,"dimensione: one share of MP costs $38.70, more than your cash limit (cash $519.19 in trader/portfolio.json minus the $500 buffer = $19.19 / 38.70). No order.",no,0.982,1.482,,1.982
+2026-12-24,RTX,10:00,210.27,209.67,211.47,0.6,12:50,211.16,incompleto,1.483,1.45,no,"dimensione: one share of RTX costs $210.27, more than your cash limit (cash $519.19 in trader/portfolio.json minus the $500 buffer = $19.19 / 210.27). No order.",no,,,,
+2026-12-24,COP,10:05,136.71,135.89,138.35,0.82,12:50,136.36,incompleto,-0.427,-0.451,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,,,,
+2026-12-24,CVX,10:05,209.75,209.04,211.17,0.71,12:50,209.91,incompleto,0.225,0.197,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,,,,
+2026-12-24,DVN,10:05,43.43,42.93,44.43,0.5,12:50,43.73,incompleto,0.6,0.56,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,,,,
+2026-12-24,ELV,10:05,387.44,385.09,392.14,2.35,12:50,387.83,incompleto,0.166,0.157,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,,,,
+2026-12-24,HPE,10:05,50.42,50.12,51.02,0.3,11:25,51.02,obiettivo,2.0,1.933,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,0.933,1.433,2.933,1.933
+2026-12-24,ICE,10:05,181.1,180.42,182.46,0.68,12:50,181.57,incompleto,0.699,0.669,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,,,,
+2026-12-24,T,10:05,24.38,24.24,24.66,0.14,12:50,24.46,incompleto,0.571,0.429,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,,,,
+2026-12-24,HCA,10:10,515.86,510.64,526.3,5.22,12:50,515.99,incompleto,0.025,0.021,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,,,,
+2026-12-24,XOM,10:10,160.2,159.71,161.18,0.49,11:10,159.71,stop,-1.0,-1.041,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,-1.041,-1.041,-1.041,-1.041
+2026-12-24,NU,10:15,13.36,13.32,13.44,0.04,11:15,13.44,obiettivo,2.0,1.5,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,0.5,1.0,2.5,1.5
+2026-12-24,COR,10:25,363.55,362.36,365.93,1.19,12:50,363.3,incompleto,-0.206,-0.223,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,,,,
+2026-12-24,NFLX,11:10,65.64,65.21,66.5,0.43,12:55,65.63,chiusura,-0.023,-0.07,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,-0.07,-0.07,-0.07,-0.07
+2026-12-24,PG,11:20,175.74,175.43,176.36,0.31,12:50,175.98,incompleto,0.774,0.71,no,"rischio: trades: 3 entries placed today plus 0 passed earlier in this batch, your limit is 3 a day",no,,,,
