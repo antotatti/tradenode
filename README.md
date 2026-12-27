@@ -7,7 +7,7 @@ Ogni sera, dopo la chiusura di Wall Street, GitHub lavora al posto tuo, anche a 
 3. prepara la lista dei titoli per la seduta del giorno dopo e la salva con data e ora: e' la prova che non si e' sbirciato;
 4. scrive il rapporto giornaliero e, il venerdi', quello settimanale.
 
-**Non invia nessun ordine a nessun broker. Non servono password ne chiavi.** Non e' consulenza finanziaria.
+**Non invia nessun ordine a nessun broker. Il paper trading non usa password ne' chiavi** (solo il bot Telegram facoltativo ne ha una, tenuta nei secret di GitHub). Non e' consulenza finanziaria.
 
 ## Installazione (una volta sola, circa 15 minuti, da computer)
 
@@ -34,6 +34,16 @@ Nella cartella `data/` del repository (anche dall'app GitHub sul telefono):
 | Lista titoli di ogni giorno | `data/liste/AAAA-MM-GG.json` |
 | Prezzi dell'indice (SPY) per il confronto | `data/diario/indice.csv` |
 | Grafici delle sole operazioni | `data/grafici/` |
+
+## Riassunto su Telegram (facoltativo)
+
+Dopo ogni seduta un bot manda il riassunto sul telefono: operazioni, totale, confronto con l'indice e lista del giorno dopo. Il venerdi' ricorda la revisione. Se un giro fallisce e la seduta manca ancora molte ore dopo la chiusura, avvisa. Dalle 23 alle 8 italiane i messaggi arrivano senza suono.
+
+- File: `notifica_telegram.py` e `.github/workflows/tradenode-telegram.yml`. E' separato dal paper trading: se si blocca, TradeNode continua.
+- Servono due secret (**Settings** > **Secrets and variables** > **Actions**): `TELEGRAM_TOKEN`, la chiave di BotFather, e `TELEGRAM_CHAT_ID`, il numero della chat, che il bot scrive da solo al primo avvio.
+- Prova: **Actions** > **TradeNode Telegram** > **Run workflow**.
+- La chiave non va mai scritta in un file: il repository e' pubblico. Se succede, su BotFather usa `/revoke` e salva quella nuova nel secret.
+- Il bot manda soltanto: non risponde ai comandi.
 
 ## Revisione settimanale (e' qui che la skill "impara")
 
@@ -68,7 +78,7 @@ Le regole di trading hanno la loro versione in `config/config.json`. Il programm
 
 ## Repository pubblico: cosa significa
 
-Scelto per la massima automazione: Claude legge i file da un link, senza collegamenti e senza che tu incolli niente. Cosa vede chiunque: i risultati del paper trading (soldi finti), le regole e il codice. Non ci sono password, chiavi o dati personali: il programma non ne usa.
+Scelto per la massima automazione: Claude legge i file da un link, senza collegamenti e senza che tu incolli niente. Cosa vede chiunque: i risultati del paper trading (soldi finti), le regole e il codice. Non ci sono password, chiavi o dati personali: la chiave del bot Telegram, se lo usi, sta nei secret, che nessun altro puo' leggere.
 
 Un'avvertenza di GitHub: in un repository pubblico le esecuzioni pianificate si fermano da sole dopo 60 giorni senza nessuna attivita' nel repository. I salvataggi giornalieri dei risultati sono commit veri, quindi dovrebbero contare come attivita', ma non e' verificato. Se un giorno i rapporti smettono di arrivare: scheda **Actions** > **TradeNode sera** > **Enable workflow**. Claude, quando legge il repository, controlla anche la data dell'ultimo rapporto.
 
