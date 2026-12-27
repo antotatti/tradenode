@@ -32,6 +32,7 @@ Nella cartella `data/` del repository (anche dall'app GitHub sul telefono):
 | Tutte le operazioni simulate | `data/diario/operazioni.csv` |
 | Una riga per seduta | `data/diario/giornate.csv` |
 | Lista titoli di ogni giorno | `data/liste/AAAA-MM-GG.json` |
+| Prezzi dell'indice (SPY) per il confronto | `data/diario/indice.csv` |
 | Grafici delle sole operazioni | `data/grafici/` |
 
 ## Revisione settimanale (e' qui che la skill "impara")
@@ -48,11 +49,19 @@ Capitale simulato 5.000 $, perdita massima 50 $ per operazione e 150 $ al giorno
 
 Criteri prima di pensare a soldi veri (fissati prima di guardare i risultati): almeno 100 operazioni e 8 settimane, aspettativa positiva dopo i costi, drawdown massimo entro il 10% del capitale, nessuna violazione delle regole.
 
+## Versioni del programma
+
+Le regole di trading hanno la loro versione in `config/config.json`. Il programma (`run_day.py`) ha una versione a parte:
+
+- **1.2 (27 dicembre 2026)**, nessuna regola cambiata:
+  - la lista deve usare la chiusura dell'ultima seduta. Se Yahoo non l'ha ancora pubblicata, il programma usa il prezzo ufficiale che arriva nella stessa risposta; se manca anche quello, la lista e' "provvisoria" e viene rifatta alle esecuzioni successive, solo prima dell'apertura. I titoli con i prezzi fermi a giorni prima restano fuori;
+  - se mancano le ultime barre prima dell'uscita forzata (succede nelle mezze sedute), l'operazione si chiude al primo prezzo disponibile dopo, invece di restare "incompleta". Le 4 operazioni gia' incomplete vengono ricalcolate al primo avvio;
+  - ogni rapporto confronta TradeNode con l'indice (SPY): comprato e tenuto, e solo di giorno.
+
 ## Cosa NON fa ancora (e va detto)
 
 - E' una simulazione a fine giornata, non operativita' in diretta: va bene per capire se le regole funzionano, non per ordini veri.
 - Non decide da solo il passaggio a soldi veri e non ha nessuna conferma da chiedere, perche' non esiste nessun ordine vero. La conferma obbligatoria arrivera' con la modalita' "automatico con conferma".
-- Il confronto con il semplice "compra e tieni" non e' ancora calcolato.
 - I dati arrivano da Yahoo (gratuiti, non ufficiali): possono ritardare o bloccare i server cloud. Lo si scopre solo al primo collaudo. Se succede, si passa ai dati gratuiti del conto demo di Alpaca.
 - Il calendario di Wall Street dei moduli copre il 2026 e il 2027.
 - Le notizie, i bilanci e le operazioni dei politici (moduli news, analista, pelosi) sono presenti ma non fanno parte del ciclo automatico: richiedono giudizio e si usano in chat.

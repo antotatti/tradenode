@@ -16,6 +16,16 @@ Comandi:
   python3 run_day.py sera --data 2026-10-16   # una seduta precisa (prova o recupero)
   python3 run_day.py settimana            # rapporto della settimana dell'ultimo giorno
   python3 run_day.py stato                # statistiche cumulative
+
+Versione del programma (le REGOLE di trading hanno una versione a parte, in config/config.json):
+  1.2 (27 dicembre 2026) - nessuna regola cambiata:
+      - liste: si controlla che la chiusura usata sia quella dell'ultima seduta. Se Yahoo non l'ha ancora
+        pubblicata si usa il prezzo ufficiale presente nella stessa risposta; se manca anche quello la lista e'
+        provvisoria e viene rifatta alle esecuzioni successive, solo prima dell'apertura. I titoli con dati
+        fermi a giorni prima non entrano piu' in lista;
+      - uscite: se mancano le ultime barre prima dell'uscita forzata (succede nelle mezze sedute) si esce al
+        primo prezzo disponibile dopo, invece di lasciare l'operazione "incompleta";
+      - confronto con l'indice (SPY) nei rapporti.
 """
 
 import argparse
@@ -61,6 +71,11 @@ VARIANTI = [("R_netto", "Base: obiettivo a 2 R, uscita alle 15:55"), ("R_t1", "O
 FINE_ESPLORAZIONE = "2026-12-18"
 INIZIO_CONFERMA = "2026-12-21"
 GIORNI_MINIMI = 10
+PROGRAMMA = "1.2"
+BUCO_MAX_MIN = 15            # barre mancanti prima dell'uscita forzata: oltre, l'operazione resta "incompleta"
+QUOTA_FRESCA_MIN = 0.9       # sotto questa quota di titoli aggiornati la lista e' provvisoria
+INDICE = "SPY"
+COLONNE_INDICE = ["data", "apertura", "chiusura", "dividendo", "fonte"]
 COLONNE_GIORNATE = ["data", "stato", "grafici", "scattati", "operazioni", "scartate", "netto_usd",
                     "R_netto", "lista_in_ritardo", "problemi"]
 
@@ -177,6 +192,15 @@ class Fonte:
         return E.yahoo_get(E.chart_path(sym, "60d", "5m") + "&includePrePost=true")
 
 
+    def giornaliero(self, sym):
+        """Un anno di prezzi giornalieri con i dividendi (solo per il confronto con l'indice)."""
+        E = self.E
+        if self.offline:
+            return E.read_text(E.offline_file(self.offline, sym + "-1d"))
+        time.sleep(self.pausa)
+        return E.yahoo_get(E.chart_path(sym, "1y", "1d") + "&events=div")
+
+
 # ---------------------------------------------------------------- calendario
 
 def giorno_di_borsa(E, d):
@@ -190,6 +214,15 @@ def prossimo_giorno(E, d):
             return n
         n += datetime.timedelta(days=1)
     raise SystemExit("calendario di Wall Street non copre dopo %s" % d)
+
+
+def sessione_precedente(E, d):
+    p = d - datetime.timedelta(days=1)
+    for _ in range(15):
+        if giorno_di_borsa(E, p):
+            return p
+        p -= datetime.timedelta(days=1)
+    raise SystemExit("calendario di Wall Street non copre prima di %s" % d)
 
 
 def ultimo_giorno_chiuso(E, adesso_utc, margine_min):
@@ -210,6 +243,9 @@ def ultimo_giorno_chiuso(E, adesso_utc, margine_min):
 def simula_uscita(E, barre, giorno, inizio_barra_ingresso, stop, target, flat_by):
     """Barra per barra dopo l'ingresso. Stop e obiettivo nella stessa barra: vale lo stop.
     Se la barra apre sotto lo stop (gap) si esce all'apertura, peggio dello stop.
+    Se mancano le ultime barre prima dell'uscita forzata (al massimo BUCO_MAX_MIN minuti: succede nelle mezze
+    sedute) si esce al primo prezzo disponibile dopo, come farebbe un ordine a mercato. Non si usa l'ultimo
+    prezzo noto, perche' a quell'ora era gia' vecchio.
     Restituisce (esito, prezzo, ora_uscita) oppure None senza dati."""
     h, m = [int(x) for x in inizio_barra_ingresso.split(":")]
     t_ing = datetime.time(h, m)
@@ -236,6 +272,17 @@ def simula_uscita(E, barre, giorno, inizio_barra_ingresso, stop, target, flat_by
     fine = et + cinque
     if fine.time() >= t_flat:
         return ("chiusura", b["c"], fine)
+    buco = datetime.timedelta(minutes=BUCO_MAX_MIN)
+    uscita = datetime.datetime.combine(giorno, t_flat)
+    ora = lambda x: datetime.datetime.combine(giorno, x.time())
+    poi = [(x, y) for x, y in seq if x.time() >= t_flat]
+    if poi and uscita - ora(fine) <= buco and ora(poi[0][0]) - uscita <= buco:
+        x, y = poi[0]
+        if y["o"] <= stop:
+            return ("stop", y["o"], x)
+        if y["o"] >= target:
+            return ("obiettivo", target, x)
+        return ("chiusura", y["o"], x)
     return ("incompleto", b["c"], fine)
 
 
@@ -253,6 +300,10 @@ def elabora_giorno(E, cfg, d, fonte, log, scrivi_grafici=True):
         log("%s: nessuna lista preparata la sera prima, seduta non valutata" % ds)
         return ris
     ris["lista_in_ritardo"] = bool(lista.get("in_ritardo"))
+    attesa = sessione_precedente(E, d).isoformat()
+    if (lista.get("dati_fino_a") or attesa)[:10] < attesa:
+        ris["problemi"].append("lista basata sulla chiusura del %s invece che del %s (Yahoo in ritardo): "
+                               "conta lo stesso, non c'e' stato nessuno sguardo in avanti" % (lista["dati_fino_a"][:10], attesa))
     simboli = list(lista.get("simboli", []))[: int(sim["max_titoli_lista"])]
     if not simboli:
         ris["stato"] = "lista_vuota"
@@ -274,11 +325,11 @@ def elabora_giorno(E, cfg, d, fonte, log, scrivi_grafici=True):
             scrivi_testo(os.path.join(lavoro, "grafici", s + ".json"), t)
             testi[s] = t
         if not testi:
-            raise RuntimeError("nessun grafico scaricato. Primo errore: %s" % ris["problemi"][0])
+            raise RuntimeError("nessun grafico scaricato. Primo errore: %s" % ris["problemi"][-1])
         # troppi download falliti = giornata degradata: meglio non registrarla e riprovare piu' tardi
         if len(testi) < 0.8 * len(simboli):
             raise RuntimeError("troppi grafici non scaricati (%d su %d). Primo errore: %s. Riprovo alla prossima esecuzione"
-                               % (len(simboli) - len(testi), len(simboli), ris["problemi"][0]))
+                               % (len(simboli) - len(testi), len(simboli), ris["problemi"][-1]))
         ok, tot, limite = verifica_dati_seduta(E, testi, d)
         if ok < 0.7 * tot:
             raise RuntimeError("dati della seduta %s ancora incompleti: solo %d grafici su %d arrivano almeno fino alle %s. "
@@ -648,8 +699,7 @@ def rapporto_giornaliero(ris, cfg, tutte):
     pm = ris.get("premarket")
     if pm:
         t += ["## Dati pre-apertura (raccolta per lo studio)", "", riga_premarket(pm), ""]
-    t += [blocco_statistiche(statistiche(tutte), cfg, "## Dall'inizio"),
-          "Il confronto con il semplice \"compra e tieni\" non e' ancora calcolato: serve prima di pensare a soldi veri.", ""]
+    t += [blocco_statistiche(statistiche(tutte), cfg, "## Dall'inizio"), confronto_indice(tutte, cfg, ds), ""]
     return "\n".join(t)
 
 
@@ -669,7 +719,8 @@ def rapporto_settimanale(d, cfg):
                                                      usd(g["netto_usd"]), it(g["R_netto"], 2)))
     t += ["", "## Operazioni della settimana", "", tabella_operazioni(della),
           blocco_statistiche(st_sett, cfg, "## Numeri della settimana"),
-          blocco_statistiche(statistiche(tutte), cfg, "## Numeri dall'inizio")]
+          blocco_statistiche(statistiche(tutte), cfg, "## Numeri dall'inizio"),
+          confronto_indice(tutte, cfg, max([g["data"] for g in giorni] or [d.isoformat()])), ""]
     cal = [r for r in tutte if r["esito"] in ("stop", "obiettivo", "chiusura") and r["tm_p_obiettivo"] != ""
            and r.get("lista_in_ritardo") != "si"]
     t.append("## La Time Machine ci azzecca?")
@@ -979,11 +1030,292 @@ def analisi_premarket():
 
 # ---------------------------------------------------------------- lista per domani
 
+# ---------------------------------------------------------------- confronto con l'indice
+
+def prezzi_indice(E, giornaliero, cinque_minuti):
+    """{data: (apertura, chiusura, dividendo, fonte)}. Fa testo il prezzo giornaliero; dove manca (Yahoo lo pubblica
+    anche ore dopo) si usano la prima e l'ultima barra a 5 minuti della seduta, da correggere al giro dopo."""
+    out = {}
+    if cinque_minuti:
+        per = {}
+        for b in E.parse_chart(cinque_minuti, INDICE)["bars"]:
+            et = E.to_eastern(E.utc_of(b["t"]))
+            s = E.session(et.date())
+            if s and s[0] <= et.time() < s[1]:
+                per.setdefault(et.date(), []).append((et, b))
+        for g, seq in per.items():
+            seq.sort(key=lambda x: x[0])
+            fine = datetime.datetime.combine(g, E.session(g)[1])
+            ultima = datetime.datetime.combine(g, seq[-1][0].time())
+            if seq[0][0].time() == E.session(g)[0] and fine - ultima <= datetime.timedelta(minutes=BUCO_MAX_MIN):
+                out[g.isoformat()] = (seq[0][1]["o"], seq[-1][1]["c"], 0.0, "5 minuti")
+    if giornaliero:
+        r = json.loads(giornaliero)["chart"]["result"][0]
+        q = r["indicators"]["quote"][0]
+        giorno_di = lambda t: E.to_eastern(E.utc_of(int(t))).date().isoformat()
+        for t, o, c in zip(r.get("timestamp") or [], q.get("open") or [], q.get("close") or []):
+            if o is not None and c is not None:
+                out[giorno_di(t)] = (float(o), float(c), 0.0, "giornaliero")
+        for v in ((r.get("events") or {}).get("dividends") or {}).values():
+            g = giorno_di(v["date"])
+            if g in out:
+                out[g] = out[g][:2] + (float(v["amount"]), out[g][3])
+    return out
+
+
+def aggiorna_indice(E, fonte, fino_a):
+    """Aggiorna data/diario/indice.csv fino alla seduta indicata. Restituisce True se quella seduta c'e'."""
+    p = os.path.join(DATI, "diario", "indice.csv")
+    testi, errori = [], []
+    for scarica in (fonte.giornaliero, fonte.grafico):
+        try:
+            testi.append(scarica(INDICE))
+        except Exception as e:
+            testi.append(None)
+            errori.append(prima_riga(str(e)))
+    if not any(testi):
+        raise RuntimeError("%s non scaricato: %s" % (INDICE, errori[0]))
+    righe = {r["data"]: r for r in leggi_csv(p)}
+    inizio = min(f[:-5] for f in os.listdir(os.path.join(DATI, "liste")) if f.endswith(".json"))
+    for g, (o, c, dv, f) in prezzi_indice(E, testi[0], testi[1]).items():
+        if not (inizio <= g <= fino_a.isoformat()):
+            continue
+        if f == "5 minuti" and righe.get(g, {}).get("fonte") == "giornaliero":
+            continue
+        righe[g] = {"data": g, "apertura": round(o, 4), "chiusura": round(c, 4), "dividendo": round(dv, 4), "fonte": f}
+    scrivi_csv(p, COLONNE_INDICE, [righe[g] for g in sorted(righe)])
+    return fino_a.isoformat() in righe
+
+
+def calo_massimo(serie):
+    picco, dd = 0.0, 0.0
+    for v in serie:
+        picco = max(picco, v)
+        dd = max(dd, picco - v)
+    return dd
+
+
+def confronto_indice(tutte, cfg, fino_a=None):
+    """TradeNode contro il semplice acquisto dell'indice, stesso capitale e stesso periodo."""
+    titolo = "## Confronto con l'indice (%s, S&P 500)" % INDICE
+    valide = [r for r in tutte if r["esito"] in ("stop", "obiettivo", "chiusura") and r.get("lista_in_ritardo") != "si"
+              and (not fino_a or r["data"] <= fino_a)]
+    if not valide:
+        return titolo + "\nNessuna operazione da confrontare.\n"
+    inizio = min(r["data"] for r in valide)
+    sp = [r for r in leggi_csv(os.path.join(DATI, "diario", "indice.csv"))
+          if r["data"] >= inizio and (not fino_a or r["data"] <= fino_a)]
+    if not sp or sp[0]["data"] != inizio:
+        return titolo + "\nPrezzi dell'indice non ancora disponibili: riprovo alla prossima esecuzione.\n"
+    fine = sp[-1]["data"]
+    valide = [r for r in valide if r["data"] <= fine]
+    cap = float(cfg["regole"]["budget"])
+    costo = float(cfg["simulazione"]["costo_per_azione_usd"])
+    # 1) TradeNode: somma dei risultati netti; calo massimo calcolato a fine seduta, come per l'indice
+    per = collections.defaultdict(float)
+    for r in valide:
+        per[r["data"]] += float(r["netto_usd"])
+    cum, serie_bot = 0.0, []
+    for r in sp:
+        cum += per.get(r["data"], 0.0)
+        serie_bot.append(cum)
+    # 2) indice comprato all'apertura della prima seduta e tenuto; i dividendi contano dal giorno dopo l'acquisto
+    p0 = float(sp[0]["apertura"])
+    azioni = cap / p0
+    div, serie_tieni = 0.0, []
+    for i, r in enumerate(sp):
+        if i:
+            div += float(r["dividendo"] or 0)
+        serie_tieni.append(azioni * (float(r["chiusura"]) + div - p0 - costo))
+    # 3) indice solo di giorno: compri all'apertura e vendi alla chiusura di ogni seduta, sempre lo stesso capitale
+    cum, serie_giorno = 0.0, []
+    for r in sp:
+        o, c = float(r["apertura"]), float(r["chiusura"])
+        cum += cap / o * (c - o - costo)
+        serie_giorno.append(cum)
+    riga = lambda nome, s: "| %s | %s | %s%% | %s $ |" % (nome, usd(s[-1]), ("%+.2f" % (s[-1] / cap * 100)).replace(".", ","),
+                                                         it(calo_massimo(s), 2))
+    diff = (serie_bot[-1] - serie_tieni[-1]) / cap * 100
+    t = [titolo, "", "Dal %s (apertura) al %s (chiusura): %d sedute, stesso capitale di %s $." % (
+             inizio, fine, len(sp), it(cap, 0)), "",
+         "| | Risultato | In % | Calo massimo a fine seduta |", "| --- | --- | --- | --- |",
+         riga("TradeNode, dopo i costi", serie_bot),
+         riga("%s comprato e tenuto, dividendi compresi" % INDICE, serie_tieni),
+         riga("%s solo di giorno (dall'apertura alla chiusura)" % INDICE, serie_giorno), "",
+         "TradeNode e' %s punti percentuali %s l'indice comprato e tenuto. Attenzione: chi tiene l'indice e' investito "
+         "sempre e con tutto il capitale, TradeNode solo per qualche ora; e su poche settimane il risultato dipende molto "
+         "dal giorno di partenza." % (it(abs(diff), 2), "sopra" if diff >= 0 else "sotto")]
+    if any(r["fonte"] == "5 minuti" for r in sp):
+        t.append("Alcuni prezzi dell'indice sono provvisori (barre a 5 minuti): si correggono da soli.")
+    return "\n".join(t) + "\n"
+
+
+# ---------------------------------------------------------------- riparazione delle operazioni "incomplete"
+
+def grafico_salvato(ds, sym):
+    p = os.path.join(DATI, "grafici", ds, sym + ".json.gz")
+    if not os.path.exists(p):
+        return None
+    with gzip.open(p, "rt", encoding="utf-8") as g:
+        return g.read()
+
+
+def ripara_incomplete(E, cfg, fonte, log):
+    """Ricalcola l'uscita delle righe "incompleto" gia' nel diario con la regola delle barre mancanti (v1.2).
+    Ingresso, stop, obiettivo e quantita' non cambiano. Usa il grafico salvato, altrimenti lo riscarica.
+    Restituisce (operazioni riparate, segnali riparati, grafici non scaricati)."""
+    po, ps = os.path.join(DATI, "diario", "operazioni.csv"), os.path.join(DATI, "diario", "segnali.csv")
+    ops, segs = leggi_csv(po), leggi_csv(ps)
+    costo = float(cfg["simulazione"]["costo_per_azione_usd"])
+    testi, falliti = {}, 0
+
+    def ricalcola(r):
+        nonlocal falliti
+        ds, sym = r["data"], r["titolo"]
+        if (ds, sym) not in testi:
+            try:
+                testi[(ds, sym)] = grafico_salvato(ds, sym) or fonte.grafico(sym)
+            except Exception as e:
+                testi[(ds, sym)] = None
+                falliti += 1
+                log("   %s %s: grafico non disponibile: %s" % (ds, sym, prima_riga(str(e))))
+        if not testi[(ds, sym)]:
+            return None
+        d = datetime.date.fromisoformat(ds)
+        anticipo = datetime.datetime.combine(d, datetime.time(16, 0)) - datetime.datetime.combine(d, E.session(d)[1])
+        flat = (doc_dt(ds, cfg["regole"]["flat_by"]) - anticipo).strftime("%H:%M")
+        barra = (doc_dt(ds, r["ora_ingresso"]) - datetime.timedelta(minutes=5)).strftime("%H:%M")
+        barre = E.parse_chart(testi[(ds, sym)], sym)["bars"]
+        es = simula_uscita(E, barre, d, barra, float(r["stop"]), float(r["obiettivo"]), flat)
+        return (es, barre, d, barra, flat) if es and es[0] != "incompleto" else None
+
+    no = ns = 0
+    for r in ops:
+        x = ricalcola(r) if r["esito"] == "incompleto" else None
+        if not x:
+            continue
+        tipo, prezzo, fine = x[0]
+        q, ing, risk = int(r["quantita"]), float(r["ingresso"]), float(r["rischio_per_azione"])
+        lordo = (prezzo - ing) * q
+        netto = lordo - costo * q
+        r.update(ora_uscita=fine.strftime("%H:%M"), prezzo_uscita=round(prezzo, 2), esito=tipo, lordo_usd=round(lordo, 2),
+                 costi_usd=round(costo * q, 2), netto_usd=round(netto, 2), R_lordo=round((prezzo - ing) / risk, 3),
+                 R_netto=round(netto / (q * risk), 3),
+                 nota="Uscita ricalcolata dal programma 1.2: mancavano le ultime barre prima dell'uscita forzata.")
+        no += 1
+    for r in segs:
+        x = ricalcola(r) if r["esito"] == "incompleto" else None
+        if not x:
+            continue
+        (tipo, prezzo, fine), barre, d, barra, flat = x
+        ing, risk = float(r["ingresso"]), float(r["rischio_per_azione"])
+        r.update(ora_uscita=fine.strftime("%H:%M"), prezzo_uscita=round(prezzo, 2), esito=tipo,
+                 R_lordo=round((prezzo - ing) / risk, 3), R_netto=round((prezzo - ing - costo) / risk, 3))
+        r.update(varianti_segnale(E, barre, d, {"trigger": {"bar_start": barra}},
+                                  {"entry": ing, "stop": r["stop"], "risk_per_share": risk, "target": r["obiettivo"],
+                                   "flat_by": flat}, cfg["simulazione"]))
+        ns += 1
+    if no:
+        scrivi_csv(po, COLONNE_OPERAZIONI, ops)
+        pg = os.path.join(DATI, "diario", "giornate.csv")
+        gs = leggi_csv(pg)
+        for g in gs:
+            v = [o for o in ops if o["data"] == g["data"] and o["esito"] != "incompleto"]
+            if v and any(str(o["nota"]).startswith("Uscita ricalcolata") for o in v):
+                g["netto_usd"] = round(sum(float(o["netto_usd"]) for o in v), 2)
+                g["R_netto"] = round(sum(float(o["R_netto"]) for o in v), 3)
+        scrivi_csv(pg, COLONNE_GIORNATE, gs)
+    if ns:
+        scrivi_csv(ps, COLONNE_SEGNALI, segs)
+    return no, ns, falliti
+
+
+def aggiornamento_programma(E, cfg, stato, stato_p, fonte, log):
+    """Una volta sola dopo il caricamento della nuova versione: ripara le operazioni incomplete, scarica l'indice e
+    riscrive l'ultimo rapporto settimanale. Se la rete non risponde riprova al giro dopo, al massimo 3 volte."""
+    if stato.get("programma") == PROGRAMMA or not stato.get("ultimo_elaborato"):
+        return
+    log("== primo avvio del programma %s ==" % PROGRAMMA)
+    ultimo = datetime.date.fromisoformat(stato["ultimo_elaborato"])
+    completo = True
+    try:
+        no, ns, falliti = ripara_incomplete(E, cfg, fonte, log)
+        completo = falliti == 0
+        log("   operazioni incomplete ricalcolate: %d, segnali: %d" % (no, ns))
+    except Exception as e:
+        completo = False
+        log("   ATTENZIONE riparazione: %s" % prima_riga(str(e)))
+    try:
+        completo = aggiorna_indice(E, fonte, ultimo) and completo
+    except Exception as e:
+        completo = False
+        log("   ATTENZIONE indice: %s" % prima_riga(str(e)))
+    testo, sett = rapporto_settimanale(ultimo, cfg)
+    scrivi_testo(os.path.join(DATI, "rapporti", "settimanali", sett + ".md"), testo)
+    log("   rapporto settimanale %s riscritto" % sett)
+    stato["tentativi_aggiornamento"] = int(stato.get("tentativi_aggiornamento", 0)) + 1
+    if completo or stato["tentativi_aggiornamento"] >= 3:
+        stato["programma"] = PROGRAMMA
+        stato.pop("tentativi_aggiornamento")
+    scrivi_json(stato_p, stato)
+
+
+# ---------------------------------------------------------------- lista dei titoli
+
+def scansiona(args):
+    """Lancia lo scanner (che resta senza modifiche) completando la chiusura dell'ultima seduta quando Yahoo non l'ha
+    ancora messa tra i prezzi giornalieri ma la riporta gia' come prezzo ufficiale nella stessa risposta."""
+    spec = importlib.util.spec_from_file_location("tn_scan", os.path.join(MODULI, "trader-scanner", "scan.py"))
+    m = importlib.util.module_from_spec(spec)
+    sys.modules["tn_scan"] = m
+    spec.loader.exec_module(m)
+    originale, completati = m.daily_closes, []
+
+    def con_chiusura(serie, now_utc):
+        out = originale(serie, now_utc)
+        adesso = m.to_eastern(now_utc)
+        d = adesso.date()
+        s = m.session(d)
+        meta = serie.get("meta") or {}
+        prezzo, quando = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+        if not out or not s or adesso.time() < s[1] or out[-1][0] >= d or prezzo is None or not quando:
+            return out
+        prec = d - datetime.timedelta(days=1)
+        while not m.session(prec):
+            prec -= datetime.timedelta(days=1)
+        et = m.ts_to_eastern(int(quando))
+        limite = (datetime.datetime.combine(d, s[1]) - datetime.timedelta(minutes=5)).time()
+        # solo se manca esattamente l'ultima seduta e il prezzo e' proprio quello della sua chiusura
+        if out[-1][0] == prec and et.date() == d and et.time() >= limite:
+            out.append((d, float(prezzo)))
+            completati.append(1)
+        return out
+
+    m.daily_closes = con_chiusura
+    rc = m.main(args)
+    scrivi_json(os.path.join(os.getcwd(), "trader", "completate.json"), {"completate": len(completati)})
+    return rc
+
+
+def lista_non_aggiornata(lista, d):
+    """True se la lista per il giorno dopo d non usa (quasi) tutta la chiusura di d."""
+    if (lista.get("dati_fino_a") or "")[:10] < d.isoformat():
+        return True
+    primi = lista.get("hits") or []
+    if lista.get("provvisoria") is not None or not primi:
+        return bool(lista.get("provvisoria"))
+    return sum(1 for h in primi if h.get("close_date") == d.isoformat()) < QUOTA_FRESCA_MIN * len(primi)
+
+
 def costruisci_lista(E, cfg, d, adesso_utc, scan_offline, forza=False):
     nd = prossimo_giorno(E, d)
     percorso = os.path.join(DATI, "liste", nd.isoformat() + ".json")
-    if os.path.exists(percorso) and not forza:
-        return nd, "gia' presente"
+    apertura = E.eastern_to_utc(datetime.datetime.combine(nd, E.session(nd)[0]))
+    esistente = leggi_json(percorso)
+    if esistente and not forza:
+        # una lista con dati vecchi si rifa', ma solo prima dell'apertura: dopo sarebbe barare
+        if adesso_utc >= apertura or not lista_non_aggiornata(esistente, d):
+            return nd, "gia' presente"
     sim = cfg["simulazione"]
     lavoro = tempfile.mkdtemp(prefix="tradenode-scan-")
     try:
@@ -1003,20 +1335,35 @@ def costruisci_lista(E, cfg, d, adesso_utc, scan_offline, forza=False):
                     shutil.copyfile(os.path.join(lavoro, "trader", "universe.txt"), uni)
             shutil.copyfile(uni, os.path.join(lavoro, "trader", "universe.txt"))
             args += ["--universe", "trader/universe.txt"]
-        rc, out, err = esegui(lavoro, "trader-scanner", "scan.py", args, timeout=1500)
+        p = subprocess.run([PY, os.path.abspath(__file__), "_scansiona"] + args, cwd=lavoro, capture_output=True,
+                           text=True, timeout=1500)
+        rc, out, err = p.returncode, p.stdout, p.stderr
         doc = json_da(out)
         if not doc or "hits" not in doc:
             raise RuntimeError("scansione non riuscita: %s" % prima_riga(err, out))
         hits = doc["hits"]
-        apertura = E.eastern_to_utc(datetime.datetime.combine(nd, E.session(nd)[0]))
+        n = int(sim["max_titoli_lista"])
+        fresco = lambda h: h.get("close_date") == d.isoformat()
+        primi = hits[:n]
+        provvisoria = (doc.get("as_of") or "")[:10] < d.isoformat() or (
+            bool(primi) and sum(1 for h in primi if fresco(h)) < QUOTA_FRESCA_MIN * len(primi))
+        esclusi = []
+        if (doc.get("as_of") or "")[:10] == d.isoformat():      # titoli con i prezzi fermi a giorni prima: fuori
+            esclusi = [h["symbol"] for h in primi if not fresco(h)]
+            primi = [h for h in hits if fresco(h)][:n]
+        completate = (leggi_json(os.path.join(lavoro, "trader", "completate.json"), {}) or {}).get("completate", 0)
         lista = {"per_data": nd.isoformat(), "costruita_il": adesso_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
                  "dati_fino_a": doc.get("as_of"), "in_ritardo": adesso_utc >= apertura,
                  "universo": doc.get("universe"), "scansionati": doc.get("scanned"), "falliti": doc.get("failed"),
                  "candidati_totali": len(hits), "filtri": doc.get("filters"),
-                 "simboli": [h["symbol"] for h in hits[: int(sim["max_titoli_lista"])]],
-                 "hits": hits[: int(sim["max_titoli_lista"])]}
+                 "programma": PROGRAMMA, "provvisoria": provvisoria, "chiusure_completate": completate,
+                 "esclusi_dati_vecchi": esclusi,
+                 "simboli": [h["symbol"] for h in primi], "hits": primi}
+        if esistente and not forza and provvisoria:
+            return nd, "ancora con dati fino al %s, tengo quella che c'e' e riprovo" % (doc.get("as_of") or "n/d")[:10]
         scrivi_json(percorso, lista)
-        return nd, "%d titoli (su %d candidati)" % (len(lista["simboli"]), len(hits))
+        return nd, "%d titoli (su %d candidati)%s" % (len(lista["simboli"]), len(hits),
+                                                     ", PROVVISORIA: Yahoo non ha ancora la chiusura" if provvisoria else "")
     finally:
         shutil.rmtree(lavoro, ignore_errors=True)
 
@@ -1028,13 +1375,17 @@ def garantisci_lista(E, cfg, adesso, scan_offline, log):
     Cosi' una lista fallita una sera viene ritentata alle esecuzioni successive, prima dell'apertura."""
     ultimo = ultimo_giorno_chiuso(E, adesso, int(cfg["simulazione"]["margine_dopo_chiusura_min"]))
     nd = prossimo_giorno(E, ultimo)
-    if os.path.exists(os.path.join(DATI, "liste", nd.isoformat() + ".json")):
+    esistente = leggi_json(os.path.join(DATI, "liste", nd.isoformat() + ".json"))
+    if esistente and not lista_non_aggiornata(esistente, ultimo):
         return 0
     try:
         nd, esito = costruisci_lista(E, cfg, ultimo, adesso, scan_offline)
-        log("lista per %s preparata: %s" % (nd, esito))
+        log("lista per %s: %s" % (nd, esito))
         return 0
     except Exception as e:
+        if esistente:
+            log("lista per %s: non riesco a rifarla (%s), tengo quella che c'e'" % (nd, prima_riga(str(e))))
+            return 0
         log("ATTENZIONE lista per %s non preparata: %s" % (nd, prima_riga(str(e))))
         return 2
 
@@ -1049,6 +1400,9 @@ def cmd_sera(a):
 
     def log(m):
         print(m, flush=True)
+
+    if not a.data:
+        aggiornamento_programma(E, cfg, stato, stato_p, Fonte(E, a.grafici_offline), log)
 
     if a.data:
         giorni = [datetime.date.fromisoformat(a.data)]
@@ -1097,6 +1451,11 @@ def cmd_sera(a):
         except Exception as e:
             ris["premarket"] = {"errore": prima_riga(str(e))}
             log("   ATTENZIONE pre-apertura: %s" % prima_riga(str(e)))
+        try:
+            if not aggiorna_indice(E, Fonte(E, a.grafici_offline), d):
+                log("   indice: prezzo del %s non ancora disponibile" % d)
+        except Exception as e:
+            log("   ATTENZIONE indice: %s" % prima_riga(str(e)))
         salva_segnali(ris)
         salva_diario(ris)
         tutte = leggi_csv(os.path.join(DATI, "diario", "operazioni.csv"))
@@ -1128,6 +1487,7 @@ def cmd_stato(a):
     cfg = carica_config(a.config)
     tutte = leggi_csv(os.path.join(DATI, "diario", "operazioni.csv"))
     print(blocco_statistiche(statistiche(tutte), cfg, "Dall'inizio"))
+    print(confronto_indice(tutte, cfg, (leggi_json(os.path.join(DATI, "stato.json"), {}) or {}).get("ultimo_elaborato")))
     return 0
 
 
@@ -1181,6 +1541,9 @@ def cmd_premarket(a):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "_scansiona":          # uso interno: vedi scansiona()
+        return scansiona(argv[1:])
     ap = argparse.ArgumentParser(description="TradeNode - ciclo serale in paper trading")
     ap.add_argument("--config", default=os.path.join(ROOT, "config", "config.json"))
     sub = ap.add_subparsers(dest="cmd")
