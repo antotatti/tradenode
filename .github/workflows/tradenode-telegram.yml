@@ -1,0 +1,42 @@
+name: TradeNode Telegram
+
+# Parte da solo ogni volta che finisce "TradeNode sera". E' separato apposta: se il bot si blocca,
+# il paper trading continua. Legge soltanto: non modifica niente nel repository.
+on:
+  workflow_run:
+    workflows: ["TradeNode sera"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  avviso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - name: Scarica il repository aggiornato
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Prova del bot (avvio a mano)
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 notifica_telegram.py prova
+
+      - name: Riassunto della seduta (solo se c'e' un rapporto nuovo)
+        if: github.event_name == 'workflow_run'
+        env:
+          PRIMA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          git diff --name-only --diff-filter=A "$PRIMA" HEAD -- data/rapporti/giornalieri > /tmp/nuovi.txt
+          xargs -r python3 notifica_telegram.py nuovi < /tmp/nuovi.txt
+
+      - name: Avviso se manca una seduta
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure'
+        run: python3 notifica_telegram.py guasto
