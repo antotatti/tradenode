@@ -235,3 +235,37 @@ Versioni provate in tutto: 34.
 - **Il programma non inventa guadagni:** su prezzi creati a caso e senza costi il guadagno medio e' zero, entro l'errore (`prove.py`). Il secondo programma (`doppio_controllo_oro.py`) rifa' le stesse operazioni una per una.
 
 Versioni provate in tutto: 34. Promosse: nessuna.
+
+## Quinto giro: la diretta che si riallena da sola (29 dicembre 2026, scritto prima di provarla)
+
+Antonio ha chiesto che l'algoritmo continui a migliorarsi da solo e ha approvato un lancio automatico al mese. Ripetere sugli stessi anni non insegna piu' niente: servono mesi nuovi, previsti prima e controllati dopo.
+
+**Da dove si parte.** Dagli algoritmi che imparano a cercare il rendimento in rapporto al rischio (V25 e V26), i due che nell'allenamento si sono avvicinati di piu' a battere l'indice. Tre errori da correggere:
+
+- si riallenano solo a gennaio, quindi gli errori degli ultimi mesi entrano tardi;
+- fanno quasi 400 ordini l'anno e i costi si mangiano il vantaggio;
+- V25 resta investito anche nei crolli.
+
+| N. | Versione | Errore che vuole correggere |
+| --- | --- | --- |
+| V35 | V25 che si riallena **ogni mese**, studiando anche il mese appena finito | impara tardi |
+| V36 | V35 "pigra", con la stessa regola di V23: un titolo si vende solo se esce dai primi 40 della classifica, gli altri non si toccano | troppi ordini |
+| V37 | V36 solo quando l'S&P 500 e' sopra la media a 200 giorni | i crolli |
+
+**Un dettaglio che cambia rispetto a V25.** Per poter studiare anche l'ultimo mese, il risultato di un esempio va dall'apertura dopo la decisione alla **chiusura** della decisione successiva (prima: all'apertura del giorno dopo, che a fine mese non si conosce ancora). Chi sparisce dalla borsa a meta' mese conta al suo ultimo prezzo.
+
+**Chi va in diretta: una sola.** Stesso allenamento 2000-2020 e stesse quattro condizioni. Va in diretta quella che ne rispetta di piu'; a parita', quella con il rendimento per il rischio piu' alto quando i costi sono moltiplicati per 2,5. Se nessuna le rispetta tutte la diretta parte lo stesso, perche' serve a vedere se l'algoritmo migliora, ma la versione resta **non promossa**.
+
+**Regole della diretta, uguali per sempre.**
+
+- A fine mese, con i prezzi dell'ultima chiusura, il programma controlla com'e' andato il mese finito, si riallena su tutti i mesi conosciuti e scrive le previsioni nuove.
+- Le previsioni si salvano su GitHub **prima** dell'apertura della seduta in cui si compra: la data del salvataggio e' la prova. Se arrivano tardi valgono dalla prima apertura successiva, con almeno 30 minuti di margine. Mai retrodatate.
+- Se i prezzi non arrivano non si inventa niente: il mese resta senza previsioni nuove e le azioni gia' scelte restano ferme.
+- Costi: 0,10% per ogni acquisto e ogni vendita. Si parte da 5.000 $ finti, con frazioni di azione.
+- Tre confronti: S&P 500 comprato e tenuto, media degli stessi titoli, e **1.000 giocatori che scelgono a caso** 20 titoli al mese tra gli stessi 150, pagando gli stessi costi. Il terzo dice quanto un risultato puo' essere fortuna.
+- I mesi gia' scritti non si toccano piu'. Una correzione si aggiunge come nota con la data.
+- Il programma cambia da solo quello che ha imparato, non le regole. Informazioni usate, obiettivo, numero di titoli e costi restano questi. Un'idea nuova e' una versione nuova, con un conto suo che parte da zero.
+
+**Quando si giudica.** La prima volta dopo **24 mesi** di diretta, quindi a fine dicembre 2028. Passa se rispetta le condizioni 1, 2 e 4 dell'esame e fa meglio di almeno 950 dei 1.000 giocatori a caso. Prima di allora i numeri servono solo a guardare come va: un mese buono o cattivo non dice niente. Superare il giudizio e' necessario, non sufficiente, per parlare di soldi veri.
+
+Versioni provate in tutto: 37.
