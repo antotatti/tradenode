@@ -1,0 +1,50 @@
+# Laboratorio storico TradeNode
+
+Mette alla prova un'idea di trading su 21 anni di borsa americana, costi compresi, prima di rischiare anche solo un euro. E' separato dal paper trading serale e non lo tocca.
+
+**Risultato del primo giro (29 dicembre 2026): nessun algoritmo batte l'indice.** Tutti i numeri sono in [risultati/RISULTATI.md](risultati/RISULTATI.md), le regole fissate prima in [PROTOCOLLO.md](PROTOCOLLO.md).
+
+## Come lavora
+
+1. **Prevedi:** ogni versione decide con i soli dati conosciuti quel giorno. Una prova automatica cambia il futuro a caso e controlla che le decisioni passate restino identiche.
+2. **Confronta:** compra all'apertura del giorno dopo, paga i costi e si misura con l'S&P 500 e con la media degli stessi titoli.
+3. **Correggi:** gli algoritmi che imparano ripartono ogni anno studiando anche gli errori appena fatti. Le correzioni alle versioni si scrivono nel protocollo prima di provarle.
+4. **Esame:** una volta sola, su anni mai visti.
+5. **Doppio controllo:** un secondo programma, scritto a parte, deve arrivare allo stesso risultato.
+
+## Quanto costa
+
+Zero, in ogni passaggio:
+
+| Cosa | Servizio | Costo |
+| --- | --- | --- |
+| Prezzi di tutte le aziende dell'S&P 500, anche quelle fallite | archivio pubblico github.com/Johnbrick123/sp500-data | gratis, senza iscrizione |
+| Calcoli | GitHub Actions su repository pubblico | gratis |
+| Programmi | Python, numpy, pandas, scikit-learn, pyarrow | gratis |
+
+Il laboratorio non chiama nessuna intelligenza artificiale a pagamento e funziona anche senza abbonamento a Claude. L'archivio dei prezzi e' tenuto da un privato: se un giorno smettesse di aggiornarsi, i risultati gia' ottenuti restano validi e andrebbe trovata un'altra fonte.
+
+## Rifare tutto da GitHub, anche dal telefono
+
+**Actions** > **TradeNode laboratorio** > **Run workflow**. Rifa' da zero prove, allenamento e doppio controllo e mostra i risultati nella pagina dell'esecuzione. Non scrive nel repository. L'esame non si puo' rifare.
+
+## Provare una nuova idea
+
+Scrivi a Claude l'idea in parole semplici ("compra le azioni che...") o manda il video da cui viene. Claude la annota nel protocollo con il suo motivo, la aggiunge come nuova versione e la prova sugli anni 2000-2020. Se passa, si giudica in diretta: gli anni 2021-2026 sono gia' stati usati.
+
+## I file
+
+| File | Cosa fa |
+| --- | --- |
+| `PROTOCOLLO.md` | regole, periodi, costi, versioni e correzioni, scritti prima dei risultati |
+| `versioni.py` | le 16 versioni a regola fissa |
+| `apprendimento.py` | gli algoritmi che imparano |
+| `correzioni.py` | le versioni nate dagli errori del primo giro |
+| `motore.py` | contabilita' e misure |
+| `motore_b.py`, `doppio_controllo.py` | il secondo programma, indipendente |
+| `prepara_archivio.py`, `dati.py` | scaricano e preparano i prezzi |
+| `allena.py`, `esame.py`, `esporta.py` | allenamento, esame unico, esportazione per il doppio controllo |
+| `prove.py` | prove automatiche |
+| `SCHEDA_GEMINI.md` | per far rifare i conti a Gemini o ChatGPT |
+
+Soldi finti. Non e' consulenza finanziaria.

@@ -1,0 +1,54 @@
+name: TradeNode laboratorio
+
+# Si avvia solo a mano: Actions > TradeNode laboratorio > Run workflow. Dura circa 10-20 minuti ed e' gratuito.
+# Rifa' da zero l'allenamento e il doppio controllo e mostra i risultati nella pagina dell'esecuzione.
+# Non scrive niente nel repository, non usa chiavi e non tocca il paper trading serale.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tradenode-laboratorio
+  cancel-in-progress: true
+
+jobs:
+  laboratorio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: laboratorio
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v4
+
+      - name: Prepara Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Installa le librerie (gratuite)
+        run: pip install -q -r requirements.txt
+
+      - name: Prove automatiche
+        run: python3 prove.py
+
+      - name: Scarica l'archivio dei prezzi e lo taglia al periodo di allenamento
+        run: |
+          python3 prepara_archivio.py scarica /tmp/archivio
+          python3 prepara_archivio.py prepara /tmp/archivio 1999-12-31 2020-11-10 /tmp/allenamento.npz
+
+      - name: Allenamento delle 29 versioni
+        run: |
+          set -o pipefail
+          python3 allena.py /tmp/allenamento.npz /tmp/risultati | tee /tmp/allenamento.txt
+          { echo '## Allenamento 2000-2020'; echo '```'; cat /tmp/allenamento.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Doppio controllo con il secondo programma
+        run: |
+          set -o pipefail
+          python3 esporta.py /tmp/allenamento.npz /tmp/primo.json
+          python3 doppio_controllo.py /tmp/archivio 1999-12-31 2020-11-10 /tmp/primo.json | tee /tmp/doppio.txt
+          { echo '## Doppio controllo'; echo '```'; cat /tmp/doppio.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

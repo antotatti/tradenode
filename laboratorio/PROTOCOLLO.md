@@ -140,3 +140,13 @@ Tenendo conto delle 29 versioni provate, la probabilita' che il vantaggio sia ve
 - Il secondo programma (`doppio_controllo.py`), partendo dai file grezzi, ha rifatto le stesse scelte in 251 mesi su 251 e lo stesso conto.
 - L'esame va dal 4 gennaio 2021 all'ultimo giorno disponibile oggi, il 28 dicembre 2026.
 - Liquidita' durante l'esame: titoli di Stato USA a 3 mesi fino a dicembre 2025, poi l'ultimo tasso conosciuto (3,5% annuo). I finalisti sono sempre investiti, quindi pesa pochissimo.
+
+## Esito dell'esame (29 dicembre 2026)
+
+Aperto una volta sola alle 10:34 UTC, con il programma gia' congelato. **Nessuna versione promossa**: S&P 500 +13,5% l'anno, V23 +8,0%, V14 +6,5%. Il secondo programma ha rifatto le stesse scelte in 72 mesi su 72. Tutti i numeri sono in `risultati/RISULTATI.md`.
+
+## Regole da qui in avanti
+
+- V14 e V23 non vanno avanti.
+- Il periodo 2021-2026 e' consumato. Una nuova idea si allena sul 2000-2020 e poi si giudica **solo in diretta**, su giorni dal 4 gennaio 2027 in poi.
+- Le versioni nuove si contano a partire dalla 30, e prima di provarle si scrive qui da dove vengono e perche' dovrebbero funzionare.

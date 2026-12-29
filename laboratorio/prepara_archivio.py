@@ -6,10 +6,14 @@ fallite o comprate da altri: cosi' l'algoritmo non si allena solo sui sopravviss
 
 Uso:
   python3 prepara_archivio.py scarica <cartella>                         scarica i file pubblicati
-  python3 prepara_archivio.py prepara <cartella> <prima decisione> <al> <uscita.npz> [liquidita.csv]
+  python3 prepara_archivio.py prepara <cartella> <prima decisione> <al> <uscita.npz>
 
 Si caricano anche i 19 mesi prima della prima decisione, che servono solo a calcolare medie e andamenti.
 "al" taglia i dati: per l'allenamento e' il 10 novembre 2020.
+
+In dati_fissi/ ci sono due serie che l'archivio non ha: la liquidita' (titoli di Stato USA a 3 mesi, da
+github.com/SteelCerberus/us-market-data; dopo dicembre 2025 e' tenuto fermo l'ultimo tasso) e il fondo sulle
+materie prime DBC fino al 2020, che serve solo alla versione V08.
 """
 import csv
 import os
@@ -20,6 +24,7 @@ import numpy as np
 
 from dati import FONDI, salva
 
+QUI = os.path.dirname(os.path.abspath(__file__))
 BASE = "https://github.com/Johnbrick123/sp500-data/releases/download/data/"
 FILE = ["prices.parquet", "membership_intervals.parquet", "no_trade_days.csv", "exit_gaps.csv"]
 
@@ -84,7 +89,7 @@ def matrici(d, cal, nomi):
     return fuori
 
 
-def liquidita(cal, percorso):
+def liquidita(cal, percorso=os.path.join(QUI, "dati_fissi", "liquidita.csv")):
     """Rendimento giornaliero dei titoli di Stato USA a 3 mesi, da un indice con colonne data,liquidita."""
     liq = {r["data"]: float(r["liquidita"]) for r in csv.DictReader(open(percorso))}
     s = np.array([liq.get(str(g), np.nan) for g in cal])
@@ -97,7 +102,7 @@ def liquidita(cal, percorso):
     return r
 
 
-def prepara(cartella, prima, al, uscita, liq=None):
+def prepara(cartella, prima, al, uscita):
     import pandas as pd
     prima, al = np.datetime64(prima), np.datetime64(al)
     dal = prima - np.timedelta64(580, "D")
@@ -114,14 +119,11 @@ def prepara(cartella, prima, al, uscita, liq=None):
     A = matrici(d[d.ticker.isin(azioni)], cal, azioni)
     F = matrici(d[d.ticker.isin([f.upper() for f in FONDI])], cal, [f.upper() for f in FONDI])
     F["nomi"] = np.array(FONDI)
-    materie = os.path.join(cartella, "dbc.csv")     # materie prime: l'archivio non le ha, servono solo alla V08
-    if os.path.exists(materie):
-        j = FONDI.index("dbc")
-        for r in csv.DictReader(open(materie)):
-            i = int(np.searchsorted(cal, np.datetime64(r["data"])))
-            if i < len(cal) and cal[i] == np.datetime64(r["data"]):
-                for k in ("O", "H", "L", "C", "VAL"):
-                    F[k][i, j] = float(r[k])
+    j = FONDI.index("dbc")
+    for r in csv.DictReader(open(os.path.join(QUI, "dati_fissi", "materie_prime.csv"))):
+        i = int(np.searchsorted(cal, np.datetime64(r["data"])))
+        if i < len(cal) and cal[i] == np.datetime64(r["data"]):
+            F["O"][i, j], F["C"][i, j] = float(r["O"]), float(r["C"])
     membri = np.zeros((len(cal), len(azioni)), bool)
     col = {n: j for j, n in enumerate(azioni)}
     for t, a, b in zip(m.ticker, m.a, m.b):
@@ -149,12 +151,8 @@ def prepara(cartella, prima, al, uscita, liq=None):
                     A[k][i:, j] = np.nan
                 A["C"][i, j] = A["O"][i, j] = ultimo * (1 + float(r["change"]))
                 crolli.append(r["ticker"])
-    if liq:
-        rf = liquidita(cal, liq)
-    else:
-        rf = np.zeros(len(cal))
     da = int(np.searchsorted(cal, prima, side="right")) - 1
-    salva(uscita, {"cal": cal, "rf": rf, "membri": membri, "da": da, "F": F, "A": A})
+    salva(uscita, {"cal": cal, "rf": liquidita(cal), "membri": membri, "da": da, "F": F, "A": A})
     con = np.isfinite(A["C"])
     print("prima decisione %s |" % cal[da], end=" ")
     print("giorni %d (%s - %s) | aziende %d | membri al giorno %.1f, con prezzo %.2f%% | giorni fermi %d | uscite senza "
@@ -166,4 +164,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "scarica":
         scarica(sys.argv[2])
     else:
-        prepara(*sys.argv[2:7])
+        prepara(*sys.argv[2:6])
