@@ -1,0 +1,94 @@
+# Laboratorio storico TradeNode - regole fissate prima dei risultati
+
+Scritto il 29 dicembre 2026, **prima** di lanciare qualsiasi prova. Da qui in poi si possono aggiungere note datate, ma non cambiare periodi, costi e criteri.
+
+Soldi finti. Non e' consulenza finanziaria e nessun risultato sul passato garantisce guadagni.
+
+## A cosa serve
+
+Il paper trading serale controlla una regola gia' scelta, 3 operazioni al giorno: per cercarne una nuova e' lentissimo. Qui si cerca sullo storico, dove in pochi minuti passano decine di anni. Il ciclo e' quello chiesto da Antonio: **prevedi, confronta con quello che e' successo davvero, correggi, ripeti**.
+
+## I tre periodi
+
+| Periodo | Date | A cosa serve | Quante volte si usa |
+| --- | --- | --- | --- |
+| Allenamento | 3 gennaio 2000 - 10 novembre 2020 | cercare e correggere | quanto serve, entro 30 versioni |
+| Esame | 4 gennaio 2021 - 31 dicembre 2026 | giudicare i finalisti | **una volta sola** |
+| Diretta | dal 4 gennaio 2027 | conferma su giorni che nessuno conosce | sempre |
+
+I dati dell'allenamento finiscono a novembre 2020: durante l'allenamento quelli dell'esame non sono nemmeno presenti sul computer. Le settimane tra novembre 2020 e gennaio 2021 restano fuori apposta, per non far toccare i due periodi.
+
+Se l'esame va male, **non si ritocca e non si riprova**: quel periodo e' bruciato e l'unica prova rimasta e' la diretta.
+
+## Un limite da dichiarare
+
+Claude conosce gia' a grandi linee la storia dei mercati fino a ottobre 2026. Per questo:
+
+- le previsioni le fa il programma, mai Claude guardando i grafici;
+- le regole del primo giro vengono da studi pubblicati, con i valori scritti negli studi o quelli piu' comuni, non scelti guardando i risultati;
+- l'esame vale come filtro, la conferma vera e' la diretta.
+
+## Dati (tutti gratuiti)
+
+- Allenamento: archivio pubblico su GitHub con prezzi giornalieri USA da Yahoo (circa 9.000 titoli e fondi) e composizione dell'S&P 500 giorno per giorno.
+- Esame e diretta: Yahoo Finance, scaricato da GitHub Actions.
+- Liquidita' ferma: rendimento dei titoli di Stato USA a 3 mesi.
+
+Difetto noto: nell'archivio mancano molti titoli poi spariti dalla borsa. Si usano solo i titoli che **in quel momento** erano nell'S&P 500, si misura ogni anno quanti ne mancano e le versioni sulle azioni devono battere anche la media degli stessi titoli, che ha lo stesso difetto.
+
+## Regole uguali per tutti
+
+- Si decide alla chiusura e si compra o vende **all'apertura del giorno dopo**. Fa eccezione la versione "giornata", che usa solo quello che si sa all'apertura.
+- Niente leva, niente vendite allo scoperto, niente opzioni.
+- Costi per ogni acquisto e per ogni vendita: 0,05% sui fondi indicizzati, 0,10% sulle azioni USA. Prova di resistenza con costi moltiplicati per 2,5.
+- Azioni italiane: se verranno usate, si aggiunge la Tobin tax sugli acquisti (0,2% nel 2026, 0,4% dal 2027 se la manovra e' confermata).
+
+## Primo giro: 20 versioni
+
+| N. | Versione | Da dove viene |
+| --- | --- | --- |
+| V01 | S&P 500 solo quando e' sopra la media a 200 giorni, controllo mensile | Faber 2007 |
+| V02 | Nasdaq 100 con la stessa regola | Faber 2007 |
+| V03 | S&P 500 solo se in 12 mesi ha reso piu' della liquidita', controllo mensile | Moskowitz, Ooi, Pedersen 2012 |
+| V04 | S&P 500 con meno soldi investiti quando il mercato e' agitato (obiettivo 15% di volatilita', controllo settimanale) | Moreira, Muir 2017 |
+| V05 | S&P 500 solo a cavallo di fine mese (ultimo giorno e primi tre) | McConnell, Xu 2008 |
+| V06 | S&P 500, compra i ribassi brevi dentro un trend in salita (RSI a 2 giorni sotto 10) | Connors, Alvarez 2009 |
+| V07 | Il migliore tra USA e resto del mondo su 12 mesi, altrimenti obbligazioni | Antonacci 2014 |
+| V08 | Cinque tipi di investimento, ognuno solo se sopra la media a 10 mesi | Faber 2007 |
+| V09 | I 3 settori migliori su 12 mesi | Moskowitz, Grinblatt 1999 |
+| V10 | Come V09, ma solo se l'S&P 500 e' sopra la media a 200 giorni | Faber 2010 |
+| V11 | Le 20 azioni migliori su 12 mesi, escluso l'ultimo | Jegadeesh, Titman 1993 |
+| V12 | Le 20 azioni piu' vicine al massimo di un anno | George, Hwang 2004 |
+| V13 | Le 20 azioni peggiori dell'ultima settimana (rimbalzo) | Lehmann 1990 |
+| V14 | Le 20 azioni meno agitate | Blitz, van Vliet 2007 |
+| V15 | Le 20 azioni con il volume piu' anomalo | Gervais, Kaniel, Mingelgrin 2001 |
+| V16 | Tra le 100 meno agitate, le 20 con l'andamento migliore | Blitz, van Vliet 2018 |
+| V17 | **Algoritmo che impara**, lineare, mensile, tutte le informazioni | Gu, Kelly, Xiu 2020 |
+| V18 | **Algoritmo che impara**, ad alberi, mensile, tutte le informazioni | Gu, Kelly, Xiu 2020 |
+| V19 | **Algoritmo che impara** solo dall'andamento dell'ultimo giorno e dell'ultima settimana, prevede i 5 giorni dopo | idea di Antonio |
+| V20 | **Algoritmo che impara**, compra all'apertura e vende alla chiusura dello stesso giorno, 5 azioni | idea di Antonio, come il bot attuale |
+
+Gli algoritmi che imparano studiano almeno 5 anni, prevedono l'anno dopo senza vederlo, poi aggiungono quell'anno (errori compresi) e ripartono: 15 cicli tra il 2006 e il 2020.
+
+## Giri di correzione: al massimo altre 10 versioni
+
+Dopo il primo giro si guardano gli errori **solo sui dati di allenamento** e si scrivono le correzioni, ognuna con il suo motivo. Ogni versione provata resta contata, anche quelle scartate.
+
+## Chi va all'esame
+
+Al massimo 3 versioni, tra quelle che nell'allenamento, dopo i costi, rispettano **tutte** queste condizioni:
+
+1. rendimento annuo almeno pari all'S&P 500 comprato e tenuto; oppure al massimo 1 punto in meno, ma con un calo massimo non superiore a due terzi di quello dell'indice;
+2. rendimento rispetto al rischio (indice di Sharpe) migliore dell'S&P 500; per le azioni, migliore anche della media degli stessi titoli;
+3. la condizione 2 vale in entrambe le meta' del periodo;
+4. la condizione 2 vale anche con i costi moltiplicati per 2,5.
+
+Se sono piu' di 3 passano quelle con il vantaggio statisticamente piu' solido (t di Newey-West sul rendimento in piu' a parita' di rischio di mercato). Nel rapporto si scrive sempre quanto quel vantaggio puo' essere fortuna, tenendo conto di quante versioni sono state provate.
+
+## Chi supera l'esame
+
+Le stesse condizioni 1, 2 e 4 sul periodo d'esame. Se non passa nessuno si scrive "nessun algoritmo batte l'indice" e non si va avanti con quelli.
+
+## Doppio controllo
+
+Ogni finalista viene ricalcolato da un **secondo programma scritto in modo diverso**. Se i due risultati non coincidono, non si va avanti finche' non si capisce perche'. Per chi vuole un parere esterno c'e' anche una scheda da dare a Gemini o ChatGPT, versione gratuita, con le regole ma senza i risultati.
