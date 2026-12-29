@@ -11,8 +11,9 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 PRIMO_MESE_DI_STUDIO = "1960-02"      # da qui ci sono tutte le informazioni
 
 
-def leggi_economia(percorso=os.path.join(QUI, "dati_fissi", "economia.csv")):
-    """{mese: indicatori noti alla fine di quel mese}."""
+def leggi_economia(nome="economia.csv"):
+    """{mese: indicatori noti alla fine di quel mese}. economia.csv si ferma a novembre 2020."""
+    percorso = os.path.join(QUI, "dati_fissi", nome)
     return {r["mese"]: {k: (float(v) if v else np.nan) for k, v in r.items() if k != "mese"}
             for r in csv.DictReader(open(percorso))}
 
@@ -152,8 +153,9 @@ def allenamento(m, dico=print):
     return esiti, righe, diario
 
 
-def esame_nel_passato(prima="1948-12-31", al_="1999-12-31"):
-    """Solo V30, sul periodo mai guardato 1949-1999. Condizioni 1, 2 e 4."""
+def esame_nel_passato(prima="1949-01-31", al_="1999-12-31"):
+    """Solo V30, sul periodo mai guardato 1949-1999. Condizioni 1, 2 e 4. La prima decisione possibile e' a fine
+    gennaio 1949: prima mancano i 12 mesi di disoccupazione che servono alla media."""
     import allena as al
     m = mercato_lungo(prima, al_)
     dec, inizio = v30(m, leggi_economia())
@@ -162,3 +164,42 @@ def esame_nel_passato(prima="1948-12-31", al_="1999-12-31"):
     d["condizioni"] = {k: v for k, v in d["condizioni"].items() if not k.startswith("3")}
     d["promossa"] = all(d["condizioni"].values())
     return m, dec, p, d
+
+
+def ultimi_anni(m):
+    """SOLO PER INFORMAZIONE: V30 sul 2021-2026. Non serve a promuovere niente, quegli anni sono gia' stati usati."""
+    import allena as al
+    dec, inizio = v30(m, leggi_economia("economia_dopo_2020.csv"))
+    p = al.Banco(m).prova("fondi", dec, inizio)
+    return dec, p, al.riga("V30", "S&P 500, tendenza ed economia", m, p)
+
+
+def main(allenati, ultimi=None, uscita=None):
+    import json
+    import warnings
+
+    import allena as al
+    from dati import carica
+    warnings.filterwarnings("ignore")
+    _, righe, _ = allenamento(carica(allenati))
+    print("ALLENAMENTO 2000-2020")
+    al.stampa(righe)
+    print("\nESAME NEL PASSATO 1949-1999, gia' fatto il 29 dicembre 2026: qui si rilegge soltanto")
+    _, _, _, passato = esame_nel_passato()
+    al.stampa([passato])
+    fuori = {"allenamento": righe, "passato": passato}
+    if ultimi:
+        m = carica(ultimi)
+        dec, _, d = ultimi_anni(m)
+        print("\nULTIMI ANNI, solo per informazione")
+        al.stampa([d])
+        d["mesi_fuori"] = [str(m.cal[t])[:7] for t in sorted(dec) if dec[t].sum() == 0]
+        print("mesi fuori dal mercato:", ", ".join(d["mesi_fuori"]))
+        fuori["ultimi_anni"] = d
+    if uscita:
+        json.dump(fuori, open(uscita, "w"), indent=1, ensure_ascii=False)
+
+
+if __name__ == "__main__":
+    import sys
+    main(*sys.argv[1:4])

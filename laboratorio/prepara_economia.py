@@ -35,13 +35,17 @@ def numero(x):
 
 
 def indicatori(foto, fine):
-    """foto: {serie: {mese: valore}} noto a fine mese 'fine'. Si usano solo dati fino al mese prima."""
+    """foto: {serie: {mese: valore}} noto a fine mese 'fine'. Si usano solo dati fino al mese prima.
+    Se un mese di disoccupazione non e' mai uscito (ottobre 2025, uffici chiusi) si usa l'ultimo pubblicato e la
+    media dei mesi disponibili, che devono essere almeno 10 su 12."""
     d = piu(fine, -1)
 
     def v(s, m):
         return foto.get(s, {}).get(m)
     u = [v("UNRATE", piu(d, -k)) for k in range(12)]
-    r = {"mese": fine, "disocc": u[0], "disocc_media": sum(u) / 12 if None not in u else None}
+    noti = [x for x in u if x is not None]
+    r = {"mese": fine, "disocc": next((x for x in u[:3] if x is not None), None),
+         "disocc_media": sum(noti) / len(noti) if len(noti) >= 10 and (len(noti) == 12 or fine >= "2025-10") else None}
     a, b = v("GS10", d), v("TB3MS", d)
     r["curva"] = a - b if None not in (a, b) else None
     a, b = v("BAA", d), v("AAA", d)

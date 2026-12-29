@@ -2,7 +2,7 @@
 
 Mette alla prova un'idea di trading su 21 anni di borsa americana, costi compresi, prima di rischiare anche solo un euro. E' separato dal paper trading serale e non lo tocca.
 
-**Risultato del primo giro (29 dicembre 2026): nessun algoritmo batte l'indice.** Tutti i numeri sono in [risultati/RISULTATI.md](risultati/RISULTATI.md), le regole fissate prima in [PROTOCOLLO.md](PROTOCOLLO.md).
+**Risultato dei primi tre giri (29 dicembre 2026): 32 versioni provate, nessun algoritmo batte l'indice.** Tutti i numeri sono in [risultati/RISULTATI.md](risultati/RISULTATI.md), le regole fissate prima in [PROTOCOLLO.md](PROTOCOLLO.md).
 
 ## Come lavora
 
@@ -19,6 +19,7 @@ Zero, in ogni passaggio:
 | Cosa | Servizio | Costo |
 | --- | --- | --- |
 | Prezzi di tutte le aziende dell'S&P 500, anche quelle fallite | archivio pubblico github.com/Johnbrick123/sp500-data | gratis, senza iscrizione |
+| Dati sull'economia americana | FRED-MD, copia pubblica in github.com/rymitri/bond-risk-premia-ml | gratis, senza iscrizione |
 | Calcoli | GitHub Actions su repository pubblico | gratis |
 | Programmi | Python, numpy, pandas, scikit-learn, pyarrow | gratis |
 
@@ -26,7 +27,7 @@ Il laboratorio non chiama nessuna intelligenza artificiale a pagamento e funzion
 
 ## Rifare tutto da GitHub, anche dal telefono
 
-**Actions** > **TradeNode laboratorio** > **Run workflow**. Rifa' da zero prove, allenamento e doppio controllo e mostra i risultati nella pagina dell'esecuzione. Non scrive nel repository. L'esame non si puo' rifare.
+**Actions** > **TradeNode laboratorio** > **Run workflow**. Rifa' da zero prove, allenamento e doppio controllo e mostra i risultati nella pagina dell'esecuzione. Non scrive nel repository. L'esame 2021-2026 non si puo' rifare.
 
 ## Provare una nuova idea
 
@@ -40,9 +41,10 @@ Scrivi a Claude l'idea in parole semplici ("compra le azioni che...") o manda il
 | `versioni.py` | le 16 versioni a regola fissa |
 | `apprendimento.py` | gli algoritmi che imparano |
 | `correzioni.py` | le versioni nate dagli errori del primo giro |
+| `terzo_giro.py` | le tre versioni che guardano anche l'economia |
 | `motore.py` | contabilita' e misure |
-| `motore_b.py`, `doppio_controllo.py` | il secondo programma, indipendente |
-| `prepara_archivio.py`, `dati.py` | scaricano e preparano i prezzi |
+| `motore_b.py`, `doppio_controllo.py`, `doppio_controllo_v30.py` | i secondi programmi, indipendenti |
+| `prepara_archivio.py`, `prepara_economia.py`, `dati.py` | scaricano e preparano prezzi e dati economici |
 | `allena.py`, `esame.py`, `esporta.py` | allenamento, esame unico, esportazione per il doppio controllo |
 | `prove.py` | prove automatiche |
 | `SCHEDA_GEMINI.md` | per far rifare i conti a Gemini o ChatGPT |

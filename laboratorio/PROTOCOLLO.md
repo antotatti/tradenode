@@ -182,3 +182,12 @@ Chi passa va in diretta dal 4 gennaio 2027, con soldi finti. Versioni provate in
 - **V32**: in 251 mesi non ha mai previsto un rendimento sotto la liquidita', quindi e' rimasta sempre investita: uguale all'indice. Non ha imparato niente di utile. Non promossa.
 
 **Prima di aprire il periodo 1949-1999.** V30 resta non promossa qualunque cosa succeda. L'esame nel passato si fa lo stesso, una volta sola, per rispondere a una domanda diversa e utile: in anni mai guardati, protegge dai crolli a un costo accettabile? Condizioni gia' scritte: rendimento almeno pari all'indice, oppure al massimo 1 punto in meno con un calo massimo non oltre i due terzi (1); rendimento per il rischio migliore dell'indice (2), anche con costi moltiplicati per 2,5 (4).
+
+### Esito del 1949-1999 e conclusione su V30 (29 dicembre 2026)
+
+- **Superato:** 14,0% l'anno contro 13,6% dell'indice, calo massimo 33% contro 45%, 14 uscite in 51 anni. Un secondo programma scritto a parte (`doppio_controllo_v30.py`) da' gli stessi numeri.
+- **Non dipende da un numero fortunato:** cambiando la media dei prezzi (150, 200, 250 giorni) e quella della disoccupazione (6, 9, 12, 15 mesi) il rendimento per il rischio resta migliore dell'indice in 24 prove su 24.
+- **Solo per informazione, gli ultimi anni.** Nel 2021-2026: 8,4% l'anno contro 13,5%, con lo stesso calo massimo (24%). Cinque uscite, tutte falsi allarmi. Da quando l'idea e' stata pubblicata, a gennaio 2016: 10,6% contro 14,5%.
+- **Conclusione:** V30 non e' promossa e non va in diretta. Ha protetto nelle recessioni di settant'anni, ma da quando tutti la conoscono ha solo fatto perdere rimbalzi. In diretta darebbe circa un segnale l'anno: servirebbero decenni per giudicarla.
+
+Versioni provate in tutto: 32. Promosse: nessuna.

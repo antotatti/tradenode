@@ -1,10 +1,10 @@
 # Laboratorio storico: risultati del 29 dicembre 2026
 
-**Nessun algoritmo batte l'indice.** Provate 29 versioni sugli anni 2000-2020: 2 hanno superato l'allenamento, nessuna ha superato l'esame sugli anni 2021-2026. Con quelle regole non si investono soldi veri.
+**Nessun algoritmo batte l'indice.** Provate 32 versioni in tre giri. Sugli anni 2000-2020 due hanno superato tutte le condizioni, e nessuna delle due ha passato l'esame sugli anni 2021-2026. Con quelle regole non si investono soldi veri.
 
 Soldi finti, dati veri, costi compresi, tasse escluse. Non e' consulenza finanziaria.
 
-## L'esame
+## L'esame dei due finalisti
 
 Se il 31 dicembre 2020 si fossero investiti 5.000 $, il 28 dicembre 2026 sarebbero diventati:
 
@@ -57,13 +57,28 @@ Il secondo programma, scritto a parte, ha rifatto le stesse scelte in 251 mesi s
 
 L'S&P 500 cambia da riga a riga perche' ogni versione si confronta sugli stessi giorni in cui ha lavorato: quelle che imparano partono dal 2005.
 
+## Terzo giro: un ingrediente nuovo, l'economia
+
+Dopo i primi due giri abbiamo aggiunto un'informazione che mancava: la disoccupazione americana, com'era nota in ogni momento. La versione migliore, V30, resta investita nell'S&P 500 ed esce solo quando il prezzo e' in calo **e** la disoccupazione sale.
+
+| Periodo | V30 all'anno | S&P 500 all'anno | Calo massimo V30 | Calo massimo S&P 500 |
+| --- | --- | --- | --- | --- |
+| 1949-1999 (mai guardato prima) | 14,0% | 13,6% | 33% | 45% |
+| 2000-2020 (allenamento) | 10,0% | 6,2% | 34% | 55% |
+| 2021-2026 (solo per informazione) | 8,4% | 13,5% | 24% | 24% |
+
+Ha protetto dalle recessioni per settant'anni, ma dal 2021 ha dato solo falsi allarmi: cinque uscite, cinque rimbalzi persi. Da quando l'idea e' stata pubblicata, a gennaio 2016, ha reso il 10,6% l'anno contro il 14,5% dell'indice. Non e' promossa.
+
+Le altre due non sono andate meglio: V31 (settori con lo stesso filtro) non regge nella seconda meta' dell'allenamento, V32 (impara da sola quando uscire) non e' mai uscita, quindi e' uguale all'indice.
+
 ## Cosa abbiamo imparato
 
 1. **Le aziende fallite cambiano tutto.** Con un archivio che le dimenticava, "le 20 azioni migliori su 12 mesi" rendeva il 10,3% l'anno. Con tutte le aziende dentro, il 3,2%.
 2. **Aprire e chiudere in giornata non paga.** V20 sembrava rendere il 66% l'anno, ma comprava titoli crollati in apertura proprio al prezzo di apertura, che si conosce solo quando e' tardi per usarlo. Basta entrare a un prezzo peggiore dello 0,2% e il guadagno sparisce. Senza quel vantaggio (V27) si perde il 30% l'anno: i costi di 10 ordini al giorno si mangiano tutto. Anche il bot serale compra e vende in giornata.
 3. **L'algoritmo che impara indovina poco piu' di una monetina.** Su 100.525 previsioni mensili ha indovinato se un titolo avrebbe fatto meglio o peggio degli altri nel 50,8% dei casi (V18) e, corretto per guardare al rischio, nel 52,0% (V24). Troppo poco per pagare i costi e battere l'indice.
 4. **I filtri di tendenza proteggono, non arricchiscono.** V01 e V10 avrebbero limitato il crollo del 2008, ma negli anni di salita restano indietro.
-5. **L'avversario da battere e' semplice e costa zero fatica:** comprare l'indice e tenerlo. Anche lui pero', tra il 2007 e il 2009, e' arrivato a perdere piu' di meta'.
+5. **Le idee pubblicate si consumano.** Azioni calme e filtro sull'economia funzionavano bene fino al 2020 e poi hanno smesso. Quando tutti conoscono un trucco, il vantaggio sparisce.
+6. **L'avversario da battere e' semplice e costa zero fatica:** comprare l'indice e tenerlo. Anche lui pero', tra il 2007 e il 2009, e' arrivato a perdere piu' di meta'.
 
 ## E adesso
 

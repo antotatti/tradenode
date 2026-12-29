@@ -46,6 +46,14 @@ jobs:
           python3 allena.py /tmp/allenamento.npz /tmp/risultati | tee /tmp/allenamento.txt
           { echo '## Allenamento 2000-2020'; echo '```'; cat /tmp/allenamento.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Terzo giro, con i dati sull'economia
+        run: |
+          set -o pipefail
+          python3 prepara_archivio.py prepara /tmp/archivio 2020-12-31 2026-12-28 /tmp/ultimi.npz
+          python3 terzo_giro.py /tmp/allenamento.npz /tmp/ultimi.npz | tee /tmp/terzo.txt
+          python3 doppio_controllo_v30.py | tee -a /tmp/terzo.txt
+          { echo '## Terzo giro'; echo '```'; cat /tmp/terzo.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Doppio controllo con il secondo programma
         run: |
           set -o pipefail
