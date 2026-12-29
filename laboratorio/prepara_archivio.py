@@ -90,9 +90,15 @@ def matrici(d, cal, nomi):
 
 
 def liquidita(cal, percorso=os.path.join(QUI, "dati_fissi", "liquidita.csv")):
-    """Rendimento giornaliero dei titoli di Stato USA a 3 mesi, da un indice con colonne data,liquidita."""
+    """Rendimento giornaliero dei titoli di Stato USA a 3 mesi, da un indice con colonne data,liquidita.
+    Oltre la fine della tabella (diretta) si va avanti con l'ultimo tasso conosciuto."""
     liq = {r["data"]: float(r["liquidita"]) for r in csv.DictReader(open(percorso))}
     s = np.array([liq.get(str(g), np.nan) for g in cal])
+    prima, ultima = sorted(liq)[-20], max(liq)
+    giorni = float((np.datetime64(ultima) - np.datetime64(prima)).astype(int))
+    al_giorno = (liq[ultima] / liq[prima]) ** (1 / giorni)
+    for i in np.where(cal > np.datetime64(ultima))[0]:
+        s[i] = liq[ultima] * al_giorno ** float((cal[i] - np.datetime64(ultima)).astype(int))
     for i in range(1, len(s)):
         if np.isnan(s[i]):
             s[i] = s[i - 1]

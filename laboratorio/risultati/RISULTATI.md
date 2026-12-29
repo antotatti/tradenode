@@ -1,6 +1,6 @@
 # Laboratorio storico: risultati del 29 dicembre 2026
 
-**Nessun algoritmo batte l'indice.** Provate 34 versioni in quattro giri. Sugli anni 2000-2020 due hanno superato tutte le condizioni, e nessuna delle due ha passato l'esame sugli anni 2021-2026. Con quelle regole non si investono soldi veri.
+**Nessun algoritmo batte l'indice.** Provate 37 versioni in cinque giri. Sugli anni 2000-2020 due hanno superato tutte le condizioni, e nessuna delle due ha passato l'esame sugli anni 2021-2026. Con quelle regole non si investono soldi veri.
 
 Soldi finti, dati veri, costi compresi, tasse escluse. Non e' consulenza finanziaria.
 
@@ -89,11 +89,25 @@ Nei due periodi mostrati nel video:
 
 Nel secondo periodo il robot aveva pero' oscillato meno dell'oro: calo massimo 13% contro 35%. Cambiando broker il risultato cambia di 16 punti in tutti e due i periodi: conta piu' il caso della regola. Senza costi, nel 2011-2020 renderebbe tra il 7% e l'11% l'anno, comunque meno dell'S&P 500, e lo spread si mangia quel guadagno. Non e' promossa.
 
+## Quinto giro: l'algoritmo che si riallena ogni mese
+
+L'algoritmo che impara ripartiva solo a gennaio. Ora riparte ogni mese, studiando anche quello appena finito. Periodo 2004-2020:
+
+| Versione | All'anno | S&P 500 | Calo massimo | S&P 500 | Rischio | S&P 500 | Ordini l'anno |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| V35, si riallena ogni mese | 9,0% | 9,2% | 53% | 55% | 0,52 | 0,49 | 391 |
+| V36, come V35 ma pigra | 9,3% | 9,2% | 51% | 55% | 0,54 | 0,49 | 210 |
+| V37, come V36 ma fuori quando il mercato e' sotto la media | 8,4% | 9,2% | 20% | 55% | 0,71 | 0,49 | 177 |
+
+Riallenarsi piu' spesso non ha reso le previsioni piu' giuste: 51,9%, come prima. E 376 giocatori su 1.000 avrebbero fatto meglio di V37 scegliendo a caso tra gli stessi titoli: il merito era delle azioni calme e del filtro, non di quello che aveva imparato.
+
+Nessuna e' promossa. V37 e' quella che ci va piu' vicino e **va avanti da sola in diretta**, un mese alla volta, con soldi finti: il [diario](../diretta/DIARIO.md) dice come va. Il primo giudizio e' a fine dicembre 2028. Nel passato, in 24 mesi, avrebbe battuto l'S&P 500 solo 4 volte su 10.
+
 ## Cosa abbiamo imparato
 
 1. **Le aziende fallite cambiano tutto.** Con un archivio che le dimenticava, "le 20 azioni migliori su 12 mesi" rendeva il 10,3% l'anno. Con tutte le aziende dentro, il 3,2%.
 2. **Aprire e chiudere in giornata non paga.** V20 sembrava rendere il 66% l'anno, ma comprava titoli crollati in apertura proprio al prezzo di apertura, che si conosce solo quando e' tardi per usarlo. Basta entrare a un prezzo peggiore dello 0,2% e il guadagno sparisce. Senza quel vantaggio (V27) si perde il 30% l'anno: i costi di 10 ordini al giorno si mangiano tutto. Anche il bot serale compra e vende in giornata.
-3. **L'algoritmo che impara indovina poco piu' di una monetina.** Su 100.525 previsioni mensili ha indovinato se un titolo avrebbe fatto meglio o peggio degli altri nel 50,8% dei casi (V18) e, corretto per guardare al rischio, nel 52,0% (V24). Troppo poco per pagare i costi e battere l'indice.
+3. **L'algoritmo che impara indovina poco piu' di una monetina.** Su 100.525 previsioni mensili ha indovinato se un titolo avrebbe fatto meglio o peggio degli altri nel 50,8% dei casi (V18) e, corretto per guardare al rischio, nel 52,0% (V24). Troppo poco per pagare i costi e battere l'indice. Riallenarlo ogni mese invece che ogni anno non cambia niente.
 4. **I filtri di tendenza proteggono, non arricchiscono.** V01 e V10 avrebbero limitato il crollo del 2008, ma negli anni di salita restano indietro.
 5. **Le idee pubblicate si consumano.** Azioni calme e filtro sull'economia funzionavano bene fino al 2020 e poi hanno smesso. Quando tutti conoscono un trucco, il vantaggio sparisce.
 6. **Un test di due anni non dice niente.** Lo stesso robot sull'oro guadagna il 34,5% in due anni e perde il 10,6% nei due prima.
@@ -103,4 +117,5 @@ Nel secondo periodo il robot aveva pero' oscillato meno dell'oro: calo massimo 1
 
 - Il periodo 2021-2026 e' consumato: non si puo' riusare per giudicare altre idee.
 - Una nuova idea si allena sugli anni 2000-2020 e poi si giudica solo in diretta, dal 4 gennaio 2027 in avanti.
+- La diretta mensile di V37 parte da sola con le previsioni del 31 dicembre 2026.
 - Il paper trading serale va avanti fino alla verifica del 15 gennaio 2027, come deciso.

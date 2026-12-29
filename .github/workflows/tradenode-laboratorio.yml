@@ -54,6 +54,12 @@ jobs:
           python3 doppio_controllo_v30.py | tee -a /tmp/terzo.txt
           { echo '## Terzo giro'; echo '```'; cat /tmp/terzo.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Quinto giro, l'algoritmo che si riallena ogni mese
+        run: |
+          set -o pipefail
+          python3 quinto_giro.py /tmp/allenamento.npz /tmp/risultati | tee /tmp/quinto.txt
+          { echo '## Quinto giro'; echo '```'; cat /tmp/quinto.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Doppio controllo con il secondo programma
         run: |
           set -o pipefail

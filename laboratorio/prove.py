@@ -13,6 +13,7 @@ import correzioni as co
 import motore as mo
 import motore_b as mb
 import oro
+import quinto_giro as qg
 import terzo_giro as tg
 import versioni as ve
 from dati import FONDI, Mercato
@@ -168,6 +169,23 @@ def prova_terzo_giro():
                    - liq[u + 1] / liq[int(np.where(g.astype('datetime64[M]') == np.datetime64('2007-11'))[0][-1]) + 1]) - y[i]) < 1e-12)
 
 
+def prova_quinto_giro():
+    """V35-V37: si rovina tutto quello che succede dopo un certo giorno; le decisioni fino a quel giorno non cambiano,
+    anche se l'algoritmo studia il mese appena finito."""
+    ap.ESEMPI_MINIMI = 500
+    a = mercato_finto(5, T=1900)
+    t0 = int(np.where(a.fine_mese & (np.arange(a.T) > 1500))[0][0])
+    b = mercato_finto(5, T=1900, rumore_dopo=t0)
+    x, y = [qg.decisioni(s, qg.ciclo_mensile(s, anni_studio=3)[0]) for s in (qg.Sapere(a), qg.Sapere(b))]
+    for v in ("V35", "V36", "V37"):
+        g = [t for t in x[v] if t <= t0]
+        dopo = sum(not uguale(x[v][t], y[v][t]) for t in x[v] if t > t0)
+        controlla("niente futuro: " + v, t0 in g and g == [t for t in y[v] if t <= t0] and all(uguale(x[v][t], y[v][t]) for t in g)
+                  and dopo > 0, "%d decisioni uguali prima del taglio, %d cambiate dopo" % (len(g), dopo))
+    s = qg.Sapere(a)
+    controlla("studia anche il mese appena finito, ma niente di piu'", s.noto[s.noto <= t0].max() == t0 and (s.data < s.noto).all())
+
+
 def oro_finto(seme, minuti=1440 * 200, passi=30):
     """Prezzi al minuto inventati: a caso, senza tendenza."""
     g = np.random.default_rng(seme)
@@ -230,4 +248,5 @@ if __name__ == "__main__":
     prova_niente_futuro()
     prova_terzo_giro()
     prova_oro()
+    prova_quinto_giro()
     print("tutte le prove superate")

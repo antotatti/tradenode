@@ -1,0 +1,141 @@
+name: TradeNode diretta mensile
+
+# A ogni fine mese, da solo: controlla com'e' andato il mese finito, si riallena e scrive le previsioni nuove.
+# Regole in laboratorio/PROTOCOLLO.md (quinto giro), risultati in laboratorio/diretta/DIARIO.md.
+# Soldi finti, nessun ordine. Il bot serale non viene toccato.
+#
+# Prova piu' volte nei giorni a cavallo di fine mese, perche' GitHub ritarda o salta i lanci: se non c'e' niente da
+# fare finisce in pochi secondi, e un mese gia' scritto non si riscrive.
+
+on:
+  schedule:
+    - cron: "12 1,3,5,7,9,11 1-7,28-31 * *"
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: "Prova generale: calcola tutto ma non salva niente"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tradenode-diretta
+  cancel-in-progress: false
+
+jobs:
+  serve:
+    name: C'e' qualcosa da fare?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      serve: ${{ steps.calendario.outputs.serve }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Guarda il calendario e il registro
+        id: calendario
+        run: python3 laboratorio/quando.py >> "$GITHUB_OUTPUT"
+
+  calcola:
+    name: Confronta, riallena, prevedi
+    needs: serve
+    if: needs.serve.outputs.serve == 'si' || inputs.prova
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      pronto: ${{ steps.mese.outputs.pronto }}
+    defaults:
+      run:
+        working-directory: laboratorio
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Installa le librerie (gratuite)
+        run: pip install -q -r requirements.txt
+
+      - name: Prove automatiche della diretta
+        run: python3 prove_diretta.py
+
+      - name: Scarica l'archivio dei prezzi
+        run: python3 prepara_archivio.py scarica /tmp/archivio
+
+      - name: Un mese di diretta
+        id: mese
+        env:
+          PROVA: ${{ inputs.prova && '--prova' || '' }}
+        run: |
+          set -o pipefail
+          python3 diretta.py /tmp/archivio /tmp/diretta $PROVA | tee /tmp/uscita.txt
+
+      - name: Doppio controllo con il secondo programma
+        if: steps.mese.outputs.pronto == 'si'
+        run: |
+          set -o pipefail
+          python3 doppio_controllo_diretta.py /tmp/archivio /tmp/diretta | tee /tmp/doppio.txt
+
+      - name: Mostra il diario nella pagina dell'esecuzione
+        if: steps.mese.outputs.pronto == 'si'
+        env:
+          PROVA: ${{ inputs.prova && 'si' || 'no' }}
+        run: |
+          {
+            if [ "$PROVA" = "si" ]; then echo "> **Prova generale:** queste previsioni non contano e non sono state salvate."; echo; fi
+            cat /tmp/diretta/DIARIO.md
+            echo '## Doppio controllo'; echo '```'; cat /tmp/doppio.txt; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.mese.outputs.pronto == 'si'
+        with:
+          name: diretta
+          path: /tmp/diretta
+          retention-days: 5
+
+  salva:
+    name: Salva nel repository
+    needs: calcola
+    if: needs.calcola.outputs.pronto == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write        # solo questo passaggio puo' scrivere, e non esegue librerie ne' dati scaricati da fuori
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: diretta
+          path: /tmp/diretta
+
+      - name: Controlla e salva
+        env:
+          PROVA: ${{ inputs.prova && '--prova' || '' }}
+        run: |
+          set -e
+          python3 laboratorio/quando.py salva /tmp/diretta $PROVA
+          git config user.name "tradenode-bot"
+          git config user.email "tradenode-bot@users.noreply.github.com"
+          git add laboratorio/diretta
+          git commit -q -m "TradeNode: previsioni di fine mese $(date -u +%F)"
+          if [ -n "$PROVA" ]; then
+            git push --dry-run origin HEAD:main
+            echo "Prova generale riuscita: nel repository non e' cambiato niente."
+            exit 0
+          fi
+          for i in 1 2 3 4 5; do
+            git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+            git pull --rebase origin main
+          done
+          exit 1

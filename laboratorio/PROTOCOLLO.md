@@ -243,7 +243,7 @@ Antonio ha chiesto che l'algoritmo continui a migliorarsi da solo e ha approvato
 **Da dove si parte.** Dagli algoritmi che imparano a cercare il rendimento in rapporto al rischio (V25 e V26), i due che nell'allenamento si sono avvicinati di piu' a battere l'indice. Tre errori da correggere:
 
 - si riallenano solo a gennaio, quindi gli errori degli ultimi mesi entrano tardi;
-- fanno quasi 400 ordini l'anno e i costi si mangiano il vantaggio;
+- fanno tra 320 e 390 ordini l'anno e i costi si mangiano il vantaggio;
 - V25 resta investito anche nei crolli.
 
 | N. | Versione | Errore che vuole correggere |
@@ -269,3 +269,16 @@ Antonio ha chiesto che l'algoritmo continui a migliorarsi da solo e ha approvato
 **Quando si giudica.** La prima volta dopo **24 mesi** di diretta, quindi a fine dicembre 2028. Passa se rispetta le condizioni 1, 2 e 4 dell'esame e fa meglio di almeno 950 dei 1.000 giocatori a caso. Prima di allora i numeri servono solo a guardare come va: un mese buono o cattivo non dice niente. Superare il giudizio e' necessario, non sufficiente, per parlare di soldi veri.
 
 Versioni provate in tutto: 37.
+
+### Esito del quinto giro (29 dicembre 2026)
+
+- **V35** (si riallena ogni mese), 2004-2020: 9,0% l'anno contro 9,2% dell'S&P 500, rendimento per il rischio 0,52 contro 0,49. Rispetta solo la condizione 2.
+- **V36** (pigra): 9,3% l'anno, 210 ordini l'anno invece di 391. Rispetta le condizioni 1 e 2.
+- **V37** (pigra, con filtro di mercato): 8,4% l'anno, calo massimo 20% contro 55%, rendimento per il rischio 0,71 contro 0,49. Rispetta le condizioni 1, 2 e 4 ma non la 3: dalla meta' del 2012 in poi sta a 0,69 contro 0,88. **Va in diretta, non promossa.**
+- **Riallenarsi piu' spesso non ha migliorato le previsioni:** 51,9% giuste, come le 52,0% di chi si riallenava una volta l'anno.
+- **Quanto conta il caso:** nel 2004-2020, 376 giocatori su 1.000 avrebbero fatto meglio di V37 scegliendo a caso tra gli stessi titoli. Il vantaggio veniva dalle azioni calme e dal filtro, non da quello che l'algoritmo aveva imparato. In diretta la soglia e' 50.
+- **Serve pazienza:** nel passato V37 avrebbe battuto l'S&P 500 in 40 periodi di 24 mesi su 100.
+
+**Controlli prima di accendere la diretta.** Rifatta un mese alla volta su 14 mesi veri (settembre 2019 - ottobre 2020, crollo del Covid compreso), dando al programma solo i giorni gia' passati, fa le stesse scelte e lo stesso guadagno del laboratorio. Il secondo programma e' d'accordo in 14 mesi su 14. Al primo tentativo aveva trovato una differenza: due titoli con la stessa previsione finivano in ordine diverso. Corretta arrotondando le previsioni, e rifatto tutto da capo: i numeri qui sopra sono quelli dopo la correzione.
+
+Versioni provate in tutto: 37. Promosse: nessuna.
