@@ -96,3 +96,26 @@ Ogni finalista viene ricalcolato da un **secondo programma scritto in modo diver
 ## Note aggiunte (sempre prima dei risultati)
 
 - 29 dicembre 2026, prima di lanciare le prove: per le azioni la solidita' del vantaggio e' la piu' bassa tra quella misurata contro l'S&P 500 e quella contro la media degli stessi titoli. V04 non fa operazioni se il peso cambierebbe di meno di 10 punti. Pulizia dei dati e contabilita' sono in `motore.py`, provate su un mercato inventato con `prove.py`.
+
+## Secondo giro: gli errori trovati e le correzioni (scritte prima di provarle, 29 dicembre 2026)
+
+Cosa hanno detto gli errori del primo giro, guardando solo l'allenamento:
+
+- **V01, V02, V03 e V10** (filtri di tendenza) dimezzano i crolli, ma dal 2010 in poi rientrano tardi dopo ogni ribasso breve: tutto dipende da una sola media.
+- **V11, V13, V15, V17, V18, V19** battono l'indice ma non la media degli stessi titoli, e perdono piu' del 60% nel 2008: scelgono azioni troppo agitate. L'algoritmo ad alberi aveva imparato soprattutto a comprare le piu' piccole e meno scambiate.
+- **V14** (azioni calme) passa tutte le condizioni. Difetti: -22% nel 2008 e circa 257 ordini l'anno, troppi per un conto piccolo.
+- **V20** (apre e chiude in giornata) sembra rendere il 66% l'anno, ma e' un'illusione: compra titoli che aprono in forte calo e il rimbalzo avviene nei primi minuti. Con un ingresso peggiore dello 0,2% il guadagno sparisce. Lo confermano i dati a 5 minuti raccolti da TradeNode: sul 5% di titoli con il calo piu' forte in apertura, +0,36% fino alle 9:50 e solo +0,07% da li' alla chiusura. Bocciata dalla condizione 4.
+
+| N. | Correzione | Errore che vuole correggere |
+| --- | --- | --- |
+| V21 | S&P 500 con quattro orologi (3, 6, 9 e 12 mesi): investito per un quarto per ogni orologio positivo | dipendere da una sola media |
+| V22 | V14 solo quando l'S&P 500 e' sopra la media a 200 giorni | il -22% del 2008 |
+| V23 | V14 "pigra": un titolo si vende solo se esce dai 40 piu' calmi, gli altri non si toccano | troppi ordini |
+| V24 | Algoritmo che impara a cercare il rendimento **in rapporto al rischio** (alberi e lineare insieme), 20 azioni | azioni troppo agitate |
+| V25 | Come V24, ma sceglie solo tra le 150 azioni piu' calme | azioni troppo agitate, piu' deciso |
+| V26 | V25 solo quando l'S&P 500 e' sopra la media a 200 giorni | i crolli |
+| V27 | V20 senza usare il prezzo di apertura | verifica che il guadagno di V20 fosse solo l'apertura |
+| V28 | Meta' V21 e meta' V23, riportate in parti uguali una volta l'anno | errori che capitano in momenti diversi |
+| V29 | Un terzo V21, un terzo V23, un terzo V25 | come sopra, con dentro l'algoritmo che impara |
+
+V30 resta di riserva. Totale versioni provate: 29.
