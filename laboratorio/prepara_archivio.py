@@ -100,7 +100,7 @@ def liquidita(cal, percorso):
 def prepara(cartella, prima, al, uscita, liq=None):
     import pandas as pd
     prima, al = np.datetime64(prima), np.datetime64(al)
-    dal = prima - 580
+    dal = prima - np.timedelta64(580, "D")
     m = pd.read_parquet(os.path.join(cartella, "membership_intervals.parquet"))
     m["ticker"] = m["ticker"].astype(str)
     inizio = m["start"].values.astype("datetime64[D]")
@@ -143,8 +143,8 @@ def prepara(cartella, prima, al, uscita, liq=None):
             g = np.datetime64(r["removed"])
             if r["ticker"] in col and cal[0] <= g <= cal[-1]:
                 i, j = int(np.searchsorted(cal, g)), col[r["ticker"]]
-                prima = A["C"][:i, j]
-                ultimo = prima[np.isfinite(prima)][-1]
+                storia = A["C"][:i, j]
+                ultimo = storia[np.isfinite(storia)][-1]
                 for k in "OHLC":
                     A[k][i:, j] = np.nan
                 A["C"][i, j] = A["O"][i, j] = ultimo * (1 + float(r["change"]))

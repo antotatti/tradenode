@@ -209,11 +209,12 @@ def stampa(righe):
 def fortuna(righe, esiti):
     """Quanto il vantaggio di ogni versione resiste al fatto di averne provate tante."""
     serie = {s: serie_vantaggio(p) for s, (n, p) in esiti.items()}
-    sr = [x.mean() / x.std(ddof=1) for x in serie.values()]
+    lunghe = {s: x for s, x in serie.items() if esiti[s][1]["tipo"] != "giornata"}
+    sr = [x.mean() / x.std(ddof=1) for x in lunghe.values()]
     for d in righe:
         d["prob_vero"] = round(mo.sharpe_sgonfiato(serie[d["versione"]], sr, len(serie)), 4)
-    n = min(len(x) for x in serie.values())
-    return mo.prob_sovradattamento(np.column_stack([x[-n:] for x in serie.values()]))
+    n = min(len(x) for x in lunghe.values())
+    return mo.prob_sovradattamento(np.column_stack([x[-n:] for x in lunghe.values()]))
 
 
 def finalisti(righe, quanti=3):
