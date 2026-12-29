@@ -167,10 +167,12 @@ def manda(testo, bottone, immagine=None, pausa=10):
              "reply_markup": json.dumps({"inline_keyboard": [[{"text": bottone[0], "url": bottone[1]}]]})}
     if immagine:
         try:
-            return chiama("sendPhoto", dict(campi, caption=testo), immagine, pausa=pausa)
+            chiama("sendPhoto", dict(campi, caption=testo), immagine, pausa=pausa)
+            return "con immagine"
         except Errore as e:             # meglio il testo senza immagine che niente
             print("immagine non inviata (%s): mando solo il testo" % e)
-    return chiama("sendMessage", dict(campi, text=testo, link_preview_options='{"is_disabled": true}'), pausa=pausa)
+    chiama("sendMessage", dict(campi, text=testo, link_preview_options='{"is_disabled": true}'), pausa=pausa)
+    return "solo testo"
 
 
 def main(argv):
@@ -179,13 +181,13 @@ def main(argv):
         return 0
     try:
         if argv[0] == "guasto":
-            manda(*guasto())
+            come = manda(*guasto())
         else:
             with open(os.path.join(argv[1], "registro.json"), encoding="utf-8") as f:
                 reg = json.load(f)
             immagine = argv[2] if len(argv) > 2 and os.path.exists(argv[2]) else None
-            manda(*messaggio(reg, bool(immagine), argv[0] == "esempio"), immagine)
-        print("messaggio inviato")
+            come = manda(*messaggio(reg, bool(immagine), argv[0] == "esempio"), immagine)
+        print("messaggio inviato, " + come)
         return 0
     except Errore as e:
         print("ERRORE: %s" % e, file=sys.stderr)

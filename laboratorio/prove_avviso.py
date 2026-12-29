@@ -95,16 +95,16 @@ def prova_invio():
             dati = b"\x89PNG\r\n\x1a\n" + bytes(range(256)) * 20
             open(foto, "wb").write(dati)
             t, b = av.messaggio(registro())
-            av.manda(t, b, foto, pausa=0)
+            come = av.manda(t, b, foto, pausa=0)
             p, tipo, corpo = ricevuti[-1]
             campo = re.search(rb'name="caption"\r\n\r\n(.*?)\r\n--', corpo, re.S).group(1).decode()
-            controlla("l'immagine parte intera, con il testo sotto e il pulsante", p.endswith("/sendPhoto") and tipo.startswith("multipart/form-data")
+            controlla("l'immagine parte intera, con il testo sotto e il pulsante", come == "con immagine" and p.endswith("/sendPhoto") and tipo.startswith("multipart/form-data")
                       and dati in corpo and campo == t and b"Apri il diario" in corpo and b'name="chat_id"\r\n\r\n42' in corpo)
             risposte[:] = [400, 200]
             n = len(ricevuti)
             with contextlib.redirect_stdout(io.StringIO()):
-                av.manda(t, b, foto, pausa=0)
-            controlla("se l'immagine viene rifiutata parte il solo testo", [x[0].rsplit("/", 1)[1] for x in ricevuti[n:]] == ["sendPhoto", "sendMessage"])
+                come = av.manda(t, b, foto, pausa=0)
+            controlla("se l'immagine viene rifiutata parte il solo testo", come == "solo testo" and [x[0].rsplit("/", 1)[1] for x in ricevuti[n:]] == ["sendPhoto", "sendMessage"])
             risposte[:] = [500, 429, 200]
             n = len(ricevuti)
             av.manda(t, b, None, pausa=0)
