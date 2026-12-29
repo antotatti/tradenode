@@ -191,3 +191,35 @@ Chi passa va in diretta dal 4 gennaio 2027, con soldi finti. Versioni provate in
 - **Conclusione:** V30 non e' promossa e non va in diretta. Ha protetto nelle recessioni di settant'anni, ma da quando tutti la conoscono ha solo fatto perdere rimbalzi. In diretta darebbe circa un segnale l'anno: servirebbero decenni per giudicarla.
 
 Versioni provate in tutto: 32. Promosse: nessuna.
+
+## Quarto giro: la regola precisa trovata nei video (29 dicembre 2026, scritto prima di provarla)
+
+Antonio ha mandato otto video. Uno solo mostra una regola completa, leggibile a schermo riga per riga: il breakout sull'oro a 15 minuti di @salvatore_damico (Sinergy Club). Gli altri non danno regole che si possano provare.
+
+**Cosa dice gia' il video.** Il test di MetaTrader mostrato a schermo guadagna il 34,5% tra il 30 novembre 2024 e il 30 novembre 2026 (1.300 operazioni) e perde il 10,6% nei due anni prima (478 operazioni). Quindi l'esito degli ultimi quattro anni e' noto in partenza e non puo' promuovere niente. Quello che nessuno ha mostrato sono gli anni precedenti.
+
+| N. | Versione | Da dove viene |
+| --- | --- | --- |
+| V33 | La regola del video, con le soglie in dollari del video | video "Trading Automatico con l'IA in 23 minuti" |
+| V34 | La stessa regola con le soglie in proporzione al prezzo (quelle del video divise per 3.650 $, il prezzo dell'oro quel giorno) | adattamento nostro: con l'oro a 1.200 $ uno stop di 10-35 $ non scatta quasi mai |
+
+**La regola, come si legge nel video.**
+
+- Oro (XAUUSD), candele da 15 minuti, dal lunedi' al venerdi', 24 ore su 24. Venerdi' niente ordini nuovi dopo le 20 italiane.
+- Un massimo e' una candela con il massimo piu' alto delle due prima e delle due dopo; un minimo e' il contrario. Si guarda indietro di 500 candele. Un livello vale finche' nessuna candela chiude oltre.
+- Doppio massimo o doppio minimo: due massimi (o minimi) entro 3 $, distanti almeno 8 candele. I doppi hanno la precedenza sui singoli; a parita' di tipo vince il livello piu' vicino.
+- Ordine di acquisto 0,50 $ piu' lo spread sopra il livello, ordine di vendita allo stesso modo sotto. Almeno 1 $ di distanza dal prezzo e spread non oltre 0,60 $.
+- Stop 0,50 $ oltre l'ultimo minimo (o massimo) formato prima del livello. Se la distanza non e' tra 10 e 35 $, su quel livello niente ordini.
+- Rischio 1% del conto per livello, diviso in due: il 60% esce a 0,65 volte lo stop, il 40% al primo livello che dista almeno 3 volte lo stop, altrimenti a 4 volte.
+- Un livello per lato alla volta. L'ordine si sposta se il livello scelto cambia di piu' di 3 $. Perso il 2% in un giorno, ci si ferma fino al giorno dopo.
+- Il filtro sulle notizie non e' applicato, come nel test del video.
+
+**Dati.** Prezzi al minuto dell'oro, archivio pubblico github.com/Best6626840/xauusd-m1-data: prezzi e spread veri del broker Exness dal 10 agosto 2015, prima ricostruiti da quelli di Dukascopy. Costo: lo spread vero di ogni minuto. Non si contano gli interessi per le posizioni tenute la notte, a favore della strategia.
+
+**Se nello stesso minuto il prezzo tocca sia lo stop sia l'obiettivo, conta lo stop.** Se il prezzo salta oltre l'ordine, si entra al prezzo peggiore.
+
+**Un punto ambiguo.** La regola non dice se, quando lo stop del livello scelto e' fuori misura, si passa al livello successivo o si resta fermi su quel lato. Si provano tutte e due le letture **solo per contare le operazioni** negli stessi due periodi del video e si tiene quella che ci va piu' vicino; il guadagno non si guarda per scegliere.
+
+**Come si giudica.** Allenamento dal 2 gennaio 2011 al 10 novembre 2020, stesse quattro condizioni contro l'S&P 500, piu' il confronto con l'oro comprato e tenuto. Costi moltiplicati per 2,5: spread per 2,5. In piu' una prova **senza costi**, per capire se nella regola c'e' un vantaggio qualsiasi. Gli anni 2021-2026 solo per informazione. Un secondo programma scritto a parte rifa' le stesse operazioni.
+
+Versioni provate in tutto: 34.
