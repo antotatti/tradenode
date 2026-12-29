@@ -12,6 +12,7 @@ import apprendimento as ap
 import correzioni as co
 import motore as mo
 import motore_b as mb
+import oro
 import terzo_giro as tg
 import versioni as ve
 from dati import FONDI, Mercato
@@ -167,6 +168,34 @@ def prova_terzo_giro():
                    - liq[u + 1] / liq[int(np.where(g.astype('datetime64[M]') == np.datetime64('2007-11'))[0][-1]) + 1]) - y[i]) < 1e-12)
 
 
+def oro_finto(seme, minuti=1440 * 200, passi=30):
+    """Prezzi al minuto inventati: a caso, senza tendenza."""
+    g = np.random.default_rng(seme)
+    agitazione = 0.6 + 0.8 * np.abs(np.sin(np.arange(minuti) * np.pi / 1440))
+    p = 3650 + np.cumsum((g.standard_normal((minuti, passi)) * 0.75 / np.sqrt(passi) * agitazione[:, None]).ravel()).reshape(minuti, passi)
+    o = np.append(3650.0, p[:-1, -1])
+    z = np.zeros(minuti)
+    return {"minuto": np.arange(minuti, dtype=np.int64) + 29000000, "o": o, "h": np.maximum(o, p.max(1)), "l": np.minimum(o, p.min(1)),
+            "c": p[:, -1], "s": z, "s_vero": z.copy(), "tardi": np.zeros(minuti, bool)}
+
+
+def prova_oro():
+    """V33: niente futuro, e nessun guadagno inventato dal programma."""
+    a, b = oro_finto(11), oro_finto(12)
+    t = 1440 * 120
+    misto = {k: np.concatenate([a[k][:t], b[k][t:] + (a["c"][t - 1] - b["o"][t] if k in "ohlc" else 0)]) for k in a}
+    x, y = oro.simula(a, False, False)[0], oro.simula(misto, False, False)[0]
+    limite = a["minuto"][t]
+    gx, gy = x[x[:, 1] < limite], y[y[:, 1] < limite]
+    controlla("niente futuro: V33", len(gx) > 100 and np.array_equal(gx, gy) and not np.array_equal(x, y),
+              "%d operazioni chiuse prima del taglio, identiche" % len(gx))
+    m = [oro.riassunto(*[r[0], r[2]]) for r in (oro.simula(oro_finto(100 + i), False, False) for i in range(20))]
+    pesi = np.array([1 / r["r_errore"] ** 2 for r in m])
+    media, errore = float((np.array([r["r_medio"] for r in m]) * pesi).sum() / pesi.sum()), float(1 / np.sqrt(pesi.sum()))
+    controlla("V33 su prezzi a caso e senza costi non guadagna", abs(media) < 3 * errore,
+              "%.3f per livello, errore %.3f, %d livelli" % (media, errore, sum(r["livelli"] for r in m)))
+
+
 def prova_due_motori():
     m = mercato_finto(7)
     g = np.random.default_rng(0)
@@ -200,4 +229,5 @@ if __name__ == "__main__":
     prova_due_motori()
     prova_niente_futuro()
     prova_terzo_giro()
+    prova_oro()
     print("tutte le prove superate")

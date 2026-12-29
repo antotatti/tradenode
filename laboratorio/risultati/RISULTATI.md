@@ -1,6 +1,6 @@
 # Laboratorio storico: risultati del 29 dicembre 2026
 
-**Nessun algoritmo batte l'indice.** Provate 32 versioni in tre giri. Sugli anni 2000-2020 due hanno superato tutte le condizioni, e nessuna delle due ha passato l'esame sugli anni 2021-2026. Con quelle regole non si investono soldi veri.
+**Nessun algoritmo batte l'indice.** Provate 34 versioni in quattro giri. Sugli anni 2000-2020 due hanno superato tutte le condizioni, e nessuna delle due ha passato l'esame sugli anni 2021-2026. Con quelle regole non si investono soldi veri.
 
 Soldi finti, dati veri, costi compresi, tasse escluse. Non e' consulenza finanziaria.
 
@@ -71,6 +71,24 @@ Ha protetto dalle recessioni per settant'anni, ma dal 2021 ha dato solo falsi al
 
 Le altre due non sono andate meglio: V31 (settori con lo stesso filtro) non regge nella seconda meta' dell'allenamento, V32 (impara da sola quando uscire) non e' mai uscita, quindi e' uguale all'indice.
 
+## Quarto giro: la regola di un video, il breakout sull'oro
+
+Tra otto video ricevuti, uno solo mostrava una regola completa: comprare o vendere l'oro quando supera un massimo o un minimo a 15 minuti, con stop e due obiettivi. L'abbiamo rifatta sui prezzi al minuto dal 2011 al 2026, con lo spread vero.
+
+| Periodo | Regola del video (V33) | Soglie adattate al prezzo (V34) | Oro comprato e tenuto | S&P 500 |
+| --- | --- | --- | --- | --- |
+| 2011-2020, all'anno | +3,1% | -11,6% | +2,9% | +13,2% |
+| 2021-novembre 2026, all'anno (solo per informazione) | +2,8% | -3,3% | +11,1% | +14,0% |
+
+Nei due periodi mostrati nel video:
+
+| Periodo | Robot nel video | Stessa regola, prezzi di un altro broker | Oro comprato e tenuto |
+| --- | --- | --- | --- |
+| novembre 2022 - novembre 2024 | -10,6% | +6,2% | +50,2% |
+| novembre 2024 - novembre 2026 | +34,5% | +18,3% | +37,2% |
+
+Nel secondo periodo il robot aveva pero' oscillato meno dell'oro: calo massimo 13% contro 35%. Cambiando broker, pero', il risultato cambia di 16 punti in tutti e due i periodi: conta piu' il caso della regola. Senza costi, nel 2011-2020 renderebbe tra il 7% e l'11% l'anno, comunque meno dell'S&P 500, e lo spread si mangia quel guadagno. Non e' promossa.
+
 ## Cosa abbiamo imparato
 
 1. **Le aziende fallite cambiano tutto.** Con un archivio che le dimenticava, "le 20 azioni migliori su 12 mesi" rendeva il 10,3% l'anno. Con tutte le aziende dentro, il 3,2%.
@@ -78,7 +96,8 @@ Le altre due non sono andate meglio: V31 (settori con lo stesso filtro) non regg
 3. **L'algoritmo che impara indovina poco piu' di una monetina.** Su 100.525 previsioni mensili ha indovinato se un titolo avrebbe fatto meglio o peggio degli altri nel 50,8% dei casi (V18) e, corretto per guardare al rischio, nel 52,0% (V24). Troppo poco per pagare i costi e battere l'indice.
 4. **I filtri di tendenza proteggono, non arricchiscono.** V01 e V10 avrebbero limitato il crollo del 2008, ma negli anni di salita restano indietro.
 5. **Le idee pubblicate si consumano.** Azioni calme e filtro sull'economia funzionavano bene fino al 2020 e poi hanno smesso. Quando tutti conoscono un trucco, il vantaggio sparisce.
-6. **L'avversario da battere e' semplice e costa zero fatica:** comprare l'indice e tenerlo. Anche lui pero', tra il 2007 e il 2009, e' arrivato a perdere piu' di meta'.
+6. **Un test di due anni non dice niente.** Lo stesso robot sull'oro guadagna il 34,5% in due anni e perde il 10,6% nei due prima.
+7. **L'avversario da battere e' semplice e costa zero fatica:** comprare l'indice e tenerlo. Anche lui pero', tra il 2007 e il 2009, e' arrivato a perdere piu' di meta'.
 
 ## E adesso
 

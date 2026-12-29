@@ -2,7 +2,7 @@
 
 Mette alla prova un'idea di trading su 21 anni di borsa americana, costi compresi, prima di rischiare anche solo un euro. E' separato dal paper trading serale e non lo tocca.
 
-**Risultato dei primi tre giri (29 dicembre 2026): 32 versioni provate, nessun algoritmo batte l'indice.** Tutti i numeri sono in [risultati/RISULTATI.md](risultati/RISULTATI.md), le regole fissate prima in [PROTOCOLLO.md](PROTOCOLLO.md).
+**Risultato dei primi quattro giri (29 dicembre 2026): 34 versioni provate, nessun algoritmo batte l'indice.** Tutti i numeri sono in [risultati/RISULTATI.md](risultati/RISULTATI.md), le regole fissate prima in [PROTOCOLLO.md](PROTOCOLLO.md).
 
 ## Come lavora
 
@@ -20,8 +20,9 @@ Zero, in ogni passaggio:
 | --- | --- | --- |
 | Prezzi di tutte le aziende dell'S&P 500, anche quelle fallite | archivio pubblico github.com/Johnbrick123/sp500-data | gratis, senza iscrizione |
 | Dati sull'economia americana | FRED-MD, copia pubblica in github.com/rymitri/bond-risk-premia-ml | gratis, senza iscrizione |
+| Prezzi dell'oro al minuto (quarto giro) | archivio pubblico github.com/Best6626840/xauusd-m1-data | gratis, senza iscrizione |
 | Calcoli | GitHub Actions su repository pubblico | gratis |
-| Programmi | Python, numpy, pandas, scikit-learn, pyarrow | gratis |
+| Programmi | Python, numpy, pandas, scikit-learn, pyarrow, numba | gratis |
 
 Il laboratorio non chiama nessuna intelligenza artificiale a pagamento e funziona anche senza abbonamento a Claude. L'archivio dei prezzi e' tenuto da un privato: se un giorno smettesse di aggiornarsi, i risultati gia' ottenuti restano validi e andrebbe trovata un'altra fonte.
 
@@ -42,6 +43,7 @@ Scrivi a Claude l'idea in parole semplici ("compra le azioni che...") o manda il
 | `apprendimento.py` | gli algoritmi che imparano |
 | `correzioni.py` | le versioni nate dagli errori del primo giro |
 | `terzo_giro.py` | le tre versioni che guardano anche l'economia |
+| `oro.py`, `doppio_controllo_oro.py` | la regola sull'oro vista in un video, con il suo secondo programma. Non fanno parte del lancio da GitHub |
 | `motore.py` | contabilita' e misure |
 | `motore_b.py`, `doppio_controllo.py`, `doppio_controllo_v30.py` | i secondi programmi, indipendenti |
 | `prepara_archivio.py`, `prepara_economia.py`, `dati.py` | scaricano e preparano prezzi e dati economici |

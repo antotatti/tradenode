@@ -223,3 +223,15 @@ Antonio ha mandato otto video. Uno solo mostra una regola completa, leggibile a 
 **Come si giudica.** Allenamento dal 2 gennaio 2011 al 10 novembre 2020, stesse quattro condizioni contro l'S&P 500, piu' il confronto con l'oro comprato e tenuto. Costi moltiplicati per 2,5: spread per 2,5. In piu' una prova **senza costi**, per capire se nella regola c'e' un vantaggio qualsiasi. Gli anni 2021-2026 solo per informazione. Un secondo programma scritto a parte rifa' le stesse operazioni.
 
 Versioni provate in tutto: 34.
+
+### Esito del quarto giro (29 dicembre 2026)
+
+- **Lettura scelta contando le operazioni.** Restando fermi sul lato quando lo stop e' fuori misura escono 517 e 1.455 operazioni, contro le 478 e 1.300 del video; passando al livello successivo sono di piu' in tutti e due i periodi. Si tiene la prima. I livelli del 30 novembre 2026 alle 11 coincidono con quelli mostrati nel video.
+- **Correzione fatta dal secondo programma.** All'inizio il primo programma teneva buoni i doppi massimi anche quando la prima delle due cime era uscita dalle 500 candele. Corretto prima di tenere qualsiasi numero.
+- **V33** (soglie del video), 2011-2020: 3,1% l'anno contro 13,2% dell'S&P 500, rendimento per il rischio 0,48 contro 0,77. Con lo spread moltiplicato per 2,5 perde il 35% in totale. Non rispetta nessuna delle quattro condizioni. **Non promossa.**
+- **V34** (soglie in proporzione al prezzo), 2011-2020: perde il 70% del conto. **Non promossa.**
+- **Senza costi** nel 2011-2020 la regola renderebbe il 6,9% l'anno (V33) o il 10,6% (V34), comunque meno dell'S&P 500. Con lo spread vero di quel broker, in media 0,50 $ o piu', il guadagno sparisce quasi tutto (V33) o diventa una perdita (V34). Un broker meno caro starebbe a meta' strada.
+- **I due periodi del video, con i prezzi di un altro broker:** +6,2% invece di -10,6% e +18,3% invece di +34,5%. Stessa regola, risultati molto diversi: e' il segno che conta piu' il caso della regola.
+- **Il programma non inventa guadagni:** su prezzi creati a caso e senza costi il guadagno medio e' zero, entro l'errore (`prove.py`). Il secondo programma (`doppio_controllo_oro.py`) rifa' le stesse operazioni una per una.
+
+Versioni provate in tutto: 34. Promosse: nessuna.
