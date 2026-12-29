@@ -101,7 +101,7 @@ L'algoritmo che impara ripartiva solo a gennaio. Ora riparte ogni mese, studiand
 
 Riallenarsi piu' spesso non ha reso le previsioni piu' giuste: 51,9%, come prima. E 376 giocatori su 1.000 avrebbero fatto meglio di V37 scegliendo a caso tra gli stessi titoli: il merito era delle azioni calme e del filtro, non di quello che aveva imparato.
 
-Nessuna e' promossa. V37 e' quella che ci va piu' vicino e **va avanti da sola in diretta**, un mese alla volta, con soldi finti: il [diario](https://github.com/antotatti/tradenode/blob/main/laboratorio/diretta/DIARIO.md) dice come va. Il primo giudizio e' a fine dicembre 2028. Nel passato, in 24 mesi, avrebbe battuto l'S&P 500 solo 4 volte su 10.
+Nessuna e' promossa. V37 e' quella che ci va piu' vicino e **va avanti da sola in diretta**, un mese alla volta, con soldi finti: il [diario](https://github.com/antotatti/tradenode/blob/main/laboratorio/diretta/DIARIO.md) dice come va. Il primo giudizio e' a fine dicembre 2028 e da solo non bastera' per parlare di soldi veri. Nel passato, in 24 mesi, avrebbe battuto l'S&P 500 solo 4 volte su 10.
 
 ## Cosa abbiamo imparato
 
@@ -110,7 +110,7 @@ Nessuna e' promossa. V37 e' quella che ci va piu' vicino e **va avanti da sola i
 3. **L'algoritmo che impara indovina poco piu' di una monetina.** Su 100.525 previsioni mensili ha indovinato se un titolo avrebbe fatto meglio o peggio degli altri nel 50,8% dei casi (V18) e, corretto per guardare al rischio, nel 52,0% (V24). Troppo poco per pagare i costi e battere l'indice. Riallenarlo ogni mese invece che ogni anno non cambia niente.
 4. **I filtri di tendenza proteggono, non arricchiscono.** V01 e V10 avrebbero limitato il crollo del 2008, ma negli anni di salita restano indietro.
 5. **Le idee pubblicate si consumano.** Azioni calme e filtro sull'economia funzionavano bene fino al 2020 e poi hanno smesso. Quando tutti conoscono un trucco, il vantaggio sparisce.
-6. **Un test di due anni non dice niente.** Lo stesso robot sull'oro guadagna il 34,5% in due anni e perde il 10,6% nei due prima.
+6. **Un test di due anni dice poco.** Lo stesso robot sull'oro guadagna il 34,5% in due anni e perde il 10,6% nei due prima.
 7. **L'avversario da battere e' semplice e costa zero fatica:** comprare l'indice e tenerlo. Anche lui pero', tra il 2007 e il 2009, e' arrivato a perdere piu' di meta'.
 
 ## E adesso
