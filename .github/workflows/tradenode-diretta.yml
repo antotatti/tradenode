@@ -32,7 +32,7 @@ jobs:
     outputs:
       serve: ${{ steps.calendario.outputs.serve }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Guarda il calendario e il registro
@@ -51,11 +51,11 @@ jobs:
       run:
         working-directory: laboratorio
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
 
@@ -93,7 +93,7 @@ jobs:
             echo '## Doppio controllo'; echo '```'; cat /tmp/doppio.txt; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: steps.mese.outputs.pronto == 'si'
         with:
           name: diretta
@@ -109,11 +109,11 @@ jobs:
     permissions:
       contents: write        # solo questo passaggio puo' scrivere, e non esegue librerie ne' dati scaricati da fuori
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: main
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: diretta
           path: /tmp/diretta
