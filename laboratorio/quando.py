@@ -19,6 +19,7 @@ NEW_YORK = ZoneInfo("America/New_York")
 PRIMA = dt.date(2026, 12, 31)           # la prima decisione della diretta
 MARGINE = dt.timedelta(minutes=30)      # tra le previsioni scritte e l'apertura in cui valgono
 RITARDO_MASSIMO = 10                    # giorni: oltre, il mese resta senza previsioni nuove
+TARDI = "troppo tardi"
 
 
 # ------------------------------------------------------------ calendario
@@ -136,7 +137,7 @@ def controlla_novita(vecchio, nuovo, adesso, prova=False):
     if a and n["decisione"] <= a[-1]["decisione"]:
         return "il mese nuovo non viene dopo l'ultimo"
     if apertura(dt.date.fromisoformat(n["vale_da"])) < adesso + dt.timedelta(minutes=5):
-        return "troppo tardi per l'apertura del %s: si rifa' al prossimo lancio" % n["vale_da"]
+        return TARDI + " per l'apertura del %s: si rifa' al prossimo lancio" % n["vale_da"]
     return None
 
 
@@ -145,6 +146,9 @@ def salva(nuova, prova=False, cartella=CARTELLA, adesso=None):
     adesso = adesso or dt.datetime.now(dt.timezone.utc)
     r = leggi_registro(nuova)
     errore = controlla_novita(leggi_registro(cartella), r, adesso, prova)
+    if errore and errore.startswith(TARDI):     # non e' un guasto: il prossimo lancio rifa' tutto per la seduta dopo
+        print("Non salvo: " + errore)
+        return False
     if errore:
         raise SystemExit("Non salvo: " + errore)
     g = r["mesi"][-1]["decisione"]
@@ -157,6 +161,7 @@ def salva(nuova, prova=False, cartella=CARTELLA, adesso=None):
         os.makedirs(os.path.dirname(a), exist_ok=True)
         shutil.copyfile(da, a)
     print("%s previsioni del %s, valgono dall'apertura del %s" % ("prova:" if prova else "salvate le", g, r["mesi"][-1]["vale_da"]))
+    return True
 
 
 if __name__ == "__main__":

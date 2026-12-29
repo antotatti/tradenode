@@ -19,21 +19,18 @@ import shutil
 import sys
 import tempfile
 import warnings
-from zoneinfo import ZoneInfo
 
 import numpy as np
 
 import correzioni as co
 import motore as mo
 import quando
+import testi as tx
 import versioni as ve
 from quinto_giro import Sapere, cambia, conti_a_caso, misura, seme
 
 warnings.filterwarnings("ignore")
-VERSIONE, CAPITALE, DAL = "V37", 5000.0, "1999-12-31"
-MESI_GIUDIZIO, GIOCATORI, SOGLIA_CASO = 24, 1000, 50
-GIUSTE_PASSATO = 51.9                   # previsioni giuste su 100 nell'allenamento 2004-2020
-MESI = ("gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre").split()
+VERSIONE, DAL, GIOCATORI = "V37", "1999-12-31", 1000
 
 
 class DaRiprovare(Exception):
@@ -172,17 +169,18 @@ def giudizio(m, reg, cartella, meglio):
     c = condizioni({"spy": mo.pagella(p.algoritmo, p.sp500, m.rf), "resistenza": mo.pagella(q.algoritmo, p.sp500, m.rf),
                     "media": mo.pagella(p.algoritmo, p.media, m.rf), "resistenza_media": mo.pagella(q.algoritmo, p.media, m.rf)})
     c = {k: c[k] for k in ("1_rendimento", "2_rischio", "4_costi")}
-    c["caso"] = bool(meglio <= SOGLIA_CASO)
+    c["caso"] = bool(meglio <= tx.SOGLIA_CASO)
     return dict(c, superato=all(c.values()))
 
 
 # ------------------------------------------------------------ un mese di diretta
 
 def controlla_mese(m, s, reg, cartella):
-    """L'esito dell'ultimo mese scritto nel registro, misurato alla chiusura dell'ultimo giorno dei dati."""
+    """L'esito dell'ultimo mese scritto nel registro, misurato alla chiusura dell'ultimo giorno dei dati, e il conto
+    giorno per giorno dall'inizio."""
     p = Percorso(m, reg, cartella)
     if not p.tappe or p.tappe[-1]["mese"] is not reg["mesi"][-1]:
-        return None
+        return None, None
     x = p.tappe[-1]
     righe = [r for r in x["righe"] if r["titolo"] in x["col"]]
     c = np.array([x["col"][r["titolo"]] for r in righe], int)
@@ -195,9 +193,17 @@ def controlla_mese(m, s, reg, cartella):
              "caso_meglio": meglio, "scambi": round(float(p.algoritmo["scambi"][x["e"] - p.inizio]), 4)}
     if p.note:
         fuori["note"] = p.note
-    if len(reg["mesi"]) == MESI_GIUDIZIO:
+    if len(reg["mesi"]) == tx.MESI_GIUDIZIO:
         fuori["giudizio"] = giudizio(m, reg, cartella, meglio)
-    return fuori
+    return fuori, p
+
+
+def scrivi_curva(cartella, m, p):
+    """Il conto giorno per giorno: serve solo a disegnare la scheda del messaggio, non va nel repository."""
+    with open(os.path.join(cartella, "curva.json"), "w") as f:
+        json.dump({"dal": str(m.cal[p.inizio + 1]), "al": str(m.cal[p.t]),
+                   "algoritmo": [round(float(x), 6) for x in p.algoritmo["valore"]],
+                   "sp500": [round(float(x), 6) for x in p.sp500["valore"]]}, f)
 
 
 def passo(m, adesso, cartella, dati=None, minimo=480):
@@ -214,13 +220,16 @@ def passo(m, adesso, cartella, dati=None, minimo=480):
     s = Sapere(m)
     ho = []
     if mesi:
-        mesi[-1]["esito"] = controlla_mese(m, s, reg, cartella)
+        mesi[-1]["esito"], p = controlla_mese(m, s, reg, cartella)
+        if p:
+            scrivi_curva(cartella, m, p)
         ultimo = mesi[-1]
         col = ritrova(m, indice(m, ultimo["decisione"]), leggi_previsioni(cartella, ultimo["decisione"]))
         ho = [col[n] for n in ultimo["tieni"] + ultimo["entra"] if n in col]
     c, p, studiati = s.prevedi(t)
     ordine = s.classifica_calmi(t, c, p)
     acceso = bool(co.filtro_mercato(m)[t])
+    spy = m.F["C"][t - 199:t + 1, m.f["spy"]]
     tieni, entra = cambia(ho, ordine) if acceso else ([], [])
     nomi, calmi = m.A["nomi"], set(int(j) for j in ordine)
     scelta = {**{j: "tiene" for j in tieni}, **{j: "entra" for j in entra}}
@@ -231,7 +240,7 @@ def passo(m, adesso, cartella, dati=None, minimo=480):
         for j, q in ((c[i], p[i]) for i in np.argsort(-p, kind="stable"))])
     adesso = adesso.replace(microsecond=0)
     mesi.append({"decisione": giorno, "scritta_il": adesso.isoformat(), "vale_da": str(quando.vale_da(adesso)),
-                 "investito": acceso, "tieni": [nomi[j] for j in tieni], "entra": [nomi[j] for j in entra],
+                 "investito": acceso, "sp500_su_media": round(float(spy[-1] / spy.mean() - 1), 4), "tieni": [nomi[j] for j in tieni], "entra": [nomi[j] for j in entra],
                  "esce": sorted(nomi[j] for j in ho if j not in scelta), "esempi_studiati": studiati,
                  "dati": dati or {}, "esito": None})
     with open(os.path.join(cartella, "registro.json"), "w", encoding="utf-8") as f:
@@ -244,78 +253,47 @@ def passo(m, adesso, cartella, dati=None, minimo=480):
 
 # ------------------------------------------------------------ il diario, da leggere sul telefono
 
-def _data(g):
-    g = dt.date.fromisoformat(str(g)[:10])
-    return "%s %s %d" % ("1°" if g.day == 1 else g.day, MESI[g.month - 1], g.year)
-
-
-def _mese(g):
-    g = dt.date.fromisoformat(str(g)[:10])
-    return "%s %d" % (MESI[g.month - 1], g.year)
-
-
-def _ora(iso):
-    x = dt.datetime.fromisoformat(iso).astimezone(ZoneInfo("Europe/Rome"))
-    return "%s alle %d:%02d" % (_data(x.date()), x.hour, x.minute)
-
-
-def _pc(x):
-    x = round(100 * x, 1)
-    return "0,0%" if x == 0 else ("%+.1f%%" % x).replace(".", ",").replace("-", "−")
-
-
-def _numero(x):
-    return "{:,.0f}".format(x).replace(",", ".")
-
-
-def _periodo(x):
-    """Il mese (o i mesi, se uno e' saltato) in cui le previsioni sono state in gioco."""
-    da, al = _mese(x["vale_da"]), _mese(x["esito"]["fino_al"])
-    return da if da == al else "da %s a %s" % (da, al)
-
-
 def diario(reg):
     mesi = reg["mesi"]
     chiusi = [x for x in mesi if x["esito"]]
     u = mesi[-1]
     righe = ["# Diario della diretta", "",
-             "Aggiornato il %s, ora italiana. Soldi finti, nessun ordine vero, non è consulenza finanziaria." % _ora(u["scritta_il"]), "",
+             "Aggiornato il %s, ora italiana. Soldi finti, nessun ordine vero, non è consulenza finanziaria." % tx.ora(u["scritta_il"]), "",
              "## Come sta andando", ""]
-    a, b = divmod(int(u["decisione"][:4]) * 12 + int(u["decisione"][5:7]) - 1 + max(0, MESI_GIUDIZIO - len(chiusi)), 12)
-    fine = "a fine %s %d" % (MESI[b], a)
+    fine = tx.quando_si_giudica(reg)
     if not chiusi:
-        righe += ["Le prime previsioni sono scritte. Il primo risultato arriva dopo la fine di %s." % _mese(u["vale_da"]), ""]
+        righe += ["Le prime previsioni sono scritte. Il primo risultato arriva dopo la fine di %s." % tx.mese(u["vale_da"]), ""]
     else:
-        conto = {k: CAPITALE * float(np.prod([1 + x["esito"][k] for x in chiusi])) for k in ("algoritmo", "sp500", "media")}
+        conto = tx.conto(reg)
         g = next((x["esito"]["giudizio"] for x in chiusi if "giudizio" in x["esito"]), None)
         n = len(chiusi)
         if g:
-            righe += ["**Giudizio dopo %d mesi: %s.** %s" % (MESI_GIUDIZIO, "superato" if g["superato"] else "non superato",
+            righe += ["**Giudizio dopo %d mesi: %s.** %s" % (tx.MESI_GIUDIZIO, "superato" if g["superato"] else "non superato",
                       "Non basta per parlare di soldi veri: può ancora essere fortuna." if g["superato"] else
                       "Con questo algoritmo non si va avanti."), ""]
         else:
             righe += ["%s di diretta su %d. Un mese buono o cattivo non dice niente: si giudica %s." % (
-                "Un mese" if n == 1 else "%d mesi" % n, MESI_GIUDIZIO, fine), ""]
-        righe += ["| Dal %s | 5.000 $ sono diventati | In tutto |" % _data(mesi[0]["vale_da"]), "| --- | --- | --- |"]
+                "Un mese" if n == 1 else "%d mesi" % n, tx.MESI_GIUDIZIO, fine), ""]
+        righe += ["| %s | 5.000 $ sono diventati | In tutto |" % tx.maiuscola(tx.dal(mesi[0]["vale_da"])), "| --- | --- | --- |"]
         for nome, k in (("Algoritmo", "algoritmo"), ("S&P 500 comprato e tenuto", "sp500"), ("Media degli stessi titoli", "media")):
-            righe.append("| %s | %s $ | %s |" % (nome, _numero(conto[k]), _pc(conto[k] / CAPITALE - 1)))
+            righe.append("| %s | %s $ | %s |" % (nome, tx.numero(conto[k]), tx.pc(conto[k] / tx.CAPITALE - 1)))
         righe += ["", "**Quanto può essere fortuna:** su 1.000 giocatori che scelgono a caso tra gli stessi titoli, hanno fatto meglio "
                   "dell'algoritmo in %s. Perché conti come bravura devono essere al massimo %d." % (
-                      _numero(chiusi[-1]["esito"]["caso_meglio"]), SOGLIA_CASO), "",
+                      tx.numero(chiusi[-1]["esito"]["caso_meglio"]), tx.SOGLIA_CASO), "",
                   "## Mese per mese", "", "| Mese | Algoritmo | S&P 500 | Media titoli | Previsioni giuste |", "| --- | --- | --- | --- | --- |"]
         for x in reversed(chiusi):
             e = x["esito"]
-            righe.append("| %s | %s | %s | %s | %s%% |" % (_periodo(x), _pc(e["algoritmo"]), _pc(e["sp500"]), _pc(e["media"]),
+            righe.append("| %s | %s | %s | %s | %s%% |" % (tx.periodo(x), tx.pc(e["algoritmo"]), tx.pc(e["sp500"]), tx.pc(e["media"]),
                                                             ("%.1f" % (100 * e["giuste"])).replace(".", ",")))
         media = sum(x["esito"]["giuste"] * x["esito"]["previsioni"] for x in chiusi) / sum(x["esito"]["previsioni"] for x in chiusi)
         righe += ["", "Previsioni giuste finora: %s%%. Nell'allenamento sul passato erano il %s%%, una monetina fa 50%%." % (
-            ("%.1f" % (100 * media)).replace(".", ","), str(GIUSTE_PASSATO).replace(".", ",")), ""]
-        note = ["- %s: %s" % (_periodo(x), n) for x in chiusi for n in x["esito"].get("note", [])]
+            ("%.1f" % (100 * media)).replace(".", ","), str(tx.GIUSTE_PASSATO).replace(".", ",")), ""]
+        note = ["- %s: %s" % (tx.periodo(x), n) for x in chiusi for n in x["esito"].get("note", [])]
         if note:
             righe += ["**Note**", ""] + note + [""]
     righe += ["## Previsioni in corso", "",
-              "Scritte il %s con i prezzi del %s, dopo aver studiato %s esempi. Valgono dall'apertura di Wall Street del %s." % (
-                  _ora(u["scritta_il"]), _data(u["decisione"]), _numero(u["esempi_studiati"]), _data(u["vale_da"])), ""]
+              "Scritte il %s con i prezzi del %s, dopo aver studiato %s esempi. Valgono %s." % (
+                  tx.ora(u["scritta_il"]), tx.data(u["decisione"]), tx.numero(u["esempi_studiati"]), tx.dell_apertura(u["vale_da"])), ""]
     if not u["investito"]:
         righe += ["L'S&P 500 è sotto la sua media a 200 giorni: il conto resta tutto in liquidità fino al prossimo controllo.", ""]
     for titolo, k in (("Restano", "tieni"), ("Entrano", "entra"), ("Escono", "esce")):

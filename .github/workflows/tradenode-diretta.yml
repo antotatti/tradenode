@@ -3,6 +3,7 @@ name: TradeNode diretta mensile
 # A ogni fine mese, da solo: controlla com'e' andato il mese finito, si riallena e scrive le previsioni nuove.
 # Regole in laboratorio/PROTOCOLLO.md (quinto giro), risultati in laboratorio/diretta/DIARIO.md.
 # Soldi finti, nessun ordine. Il bot serale non viene toccato.
+# Quando ha salvato manda il resoconto su Telegram, con un'immagine: usa gli stessi due secret del bot serale.
 #
 # Prova piu' volte nei giorni a cavallo di fine mese, perche' GitHub ritarda o salta i lanci: se non c'e' niente da
 # fare finisce in pochi secondi, e un mese gia' scritto non si riscrive.
@@ -16,6 +17,10 @@ on:
         description: "Prova generale: calcola tutto ma non salva niente"
         type: boolean
         default: true
+      telegram:
+        description: "Con la prova, manda su Telegram un messaggio di esempio"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -63,7 +68,9 @@ jobs:
         run: pip install -q -r requirements.txt
 
       - name: Prove automatiche della diretta
-        run: python3 prove_diretta.py
+        run: |
+          python3 prove_diretta.py
+          python3 prove_avviso.py
 
       - name: Scarica l'archivio dei prezzi
         run: python3 prepara_archivio.py scarica /tmp/archivio
@@ -81,6 +88,13 @@ jobs:
         run: |
           set -o pipefail
           python3 doppio_controllo_diretta.py /tmp/archivio /tmp/diretta | tee /tmp/doppio.txt
+
+      - name: Disegna la scheda per Telegram
+        if: steps.mese.outputs.pronto == 'si'
+        continue-on-error: true        # senza immagine il messaggio parte lo stesso, solo testo
+        run: |
+          python3 scheda.py /tmp/diretta /tmp/diretta/scheda.png
+          python3 scheda.py esempio_diretta /tmp/diretta/esempio.png --esempio
 
       - name: Mostra il diario nella pagina dell'esecuzione
         if: steps.mese.outputs.pronto == 'si'
@@ -106,6 +120,8 @@ jobs:
     if: needs.calcola.outputs.pronto == 'si'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      salvato: ${{ steps.salva.outputs.salvato }}
     permissions:
       contents: write        # solo questo passaggio puo' scrivere, e non esegue librerie ne' dati scaricati da fuori
     steps:
@@ -119,11 +135,13 @@ jobs:
           path: /tmp/diretta
 
       - name: Controlla e salva
+        id: salva
         env:
           PROVA: ${{ inputs.prova && '--prova' || '' }}
         run: |
           set -e
           python3 laboratorio/quando.py salva /tmp/diretta $PROVA
+          if [ -z "$(git status --porcelain laboratorio/diretta)" ]; then exit 0; fi
           git config user.name "tradenode-bot"
           git config user.email "tradenode-bot@users.noreply.github.com"
           git add laboratorio/diretta
@@ -134,8 +152,65 @@ jobs:
             exit 0
           fi
           for i in 1 2 3 4 5; do
-            git push origin HEAD:main && exit 0
+            if git push origin HEAD:main; then echo "salvato=si" >> "$GITHUB_OUTPUT"; exit 0; fi
             sleep $((i * 10))
             git pull --rebase origin main
           done
           exit 1
+
+  avvisa:
+    name: Resoconto su Telegram
+    needs: [calcola, salva]
+    if: "!cancelled() && (needs.salva.outputs.salvato == 'si' || (inputs.prova && inputs.telegram && needs.calcola.outputs.pronto == 'si'))"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: diretta
+          path: /tmp/diretta
+
+      - name: Manda il messaggio
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SALVATO: ${{ needs.salva.outputs.salvato }}
+        run: |
+          if [ "$SALVATO" = "si" ]; then
+            python3 laboratorio/avviso.py mese laboratorio/diretta /tmp/diretta/scheda.png
+          else
+            python3 laboratorio/avviso.py esempio laboratorio/esempio_diretta /tmp/diretta/esempio.png
+          fi
+
+  guasto:
+    name: Avvisa se si e' fermato
+    needs: [serve, calcola, salva]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Un avviso al giorno, al massimo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          da=$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tradenode-diretta.yml/runs?event=schedule&status=failure&created=%3E%3D$da" --jq '.total_count' || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then
+            echo "Avviso gia' mandato nelle ultime 20 ore."
+          else
+            python3 laboratorio/avviso.py guasto
+          fi

@@ -17,6 +17,7 @@ import apprendimento as ap
 import diretta as di
 import motore as mo
 import quando as q
+import testi as tx
 import versioni as ve
 from dati import Mercato
 from prove import controlla, mercato_finto
@@ -107,7 +108,7 @@ def prova_replica():
         controlla("i giocatori a caso non stanno tutti da una parte", min(caso) > 0 and max(caso) < 1000, "da %d a %d su 1.000" % (min(caso), max(caso)))
         testo = open(os.path.join(d, "DIARIO.md"), encoding="utf-8").read()
         controlla("il diario ha tutti i mesi e il giudizio", testo.count("%** |") == 0 and "Giudizio dopo 24 mesi" in testo
-                  and sum(testo.count("| %s " % di._mese(x["vale_da"])) for x in mesi[:-1]) >= 26)
+                  and sum(testo.count("| %s " % tx.mese(x["vale_da"])) for x in mesi[:-1]) >= 26)
         try:
             di.passo(taglia(m, fine[-1]), sera(m, fine[-1]), d, minimo=30)
             rifiuta = False
@@ -155,7 +156,7 @@ def prova_ritardo_e_salto(m, fine):
             atteso = float((m.A["C"][u, w] / m.A["E"][e, w]).mean() / (1 + ve.COSTO_AZIONI) - 1)
         controlla("con un mese saltato il guadagno copre tutto il periodo", abs(r["mesi"][0]["esito"]["algoritmo"] - atteso) < 1e-6 or not w,
                   "%.4f" % atteso)
-        controlla("e il diario lo dice", " a " in di._periodo(r["mesi"][0]))
+        controlla("e il diario lo dice", "-" in tx.periodo(r["mesi"][0]))
 
 
 def prova_giocatori(m, fine):
