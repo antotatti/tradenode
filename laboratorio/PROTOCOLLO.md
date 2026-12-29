@@ -174,3 +174,11 @@ Chi passa va in diretta dal 4 gennaio 2027, con soldi finti. Versioni provate in
 - Trovato un archivio pubblico con tutte le edizioni mensili dei dati economici (FRED-MD). Nel 2000-2020 si usano quindi i numeri **come erano noti in quel momento**, senza le correzioni successive: il limite dichiarato sopra resta solo per gli anni prima del 1999.
 - Quell'archivio parte dal 1959, quindi V32 studia dal febbraio 1960 e non dal 1954: le recessioni prima del 2000 sono sei, non nove.
 - V32 e' un modello lineare che resta fuori quando prevede, per il mese dopo, un rendimento dell'indice sotto la liquidita'.
+
+### Esito dell'allenamento del terzo giro (29 dicembre 2026)
+
+- **V30**: 10,0% l'anno contro 6,2% dell'indice, calo massimo 34% contro 55%. Rispetta le condizioni 1, 2 e 4 ma **non la 3**: nella seconda meta' (2010-2020) il rendimento per il rischio e' 0,81 contro 0,84, per tre falsi allarmi (maggio 2010, gennaio 2019, aprile 2020). Non promossa.
+- **V31**: 10,9% l'anno, calo 30%. Stesso difetto, piu' marcato (0,69 contro 0,84). Non promossa.
+- **V32**: in 251 mesi non ha mai previsto un rendimento sotto la liquidita', quindi e' rimasta sempre investita: uguale all'indice. Non ha imparato niente di utile. Non promossa.
+
+**Prima di aprire il periodo 1949-1999.** V30 resta non promossa qualunque cosa succeda. L'esame nel passato si fa lo stesso, una volta sola, per rispondere a una domanda diversa e utile: in anni mai guardati, protegge dai crolli a un costo accettabile? Condizioni gia' scritte: rendimento almeno pari all'indice, oppure al massimo 1 punto in meno con un calo massimo non oltre i due terzi (1); rendimento per il rischio migliore dell'indice (2), anche con costi moltiplicati per 2,5 (4).
