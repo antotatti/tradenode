@@ -130,3 +130,13 @@ L'allenamento viene quindi **rifatto da capo sull'archivio nuovo**, con le stess
 - Quando un titolo dell'indice viene sospeso e non si riesce a vendere, si contabilizza il primo prezzo a cui si e' scambiato davvero.
 - Il file scaricato contiene anche gli anni dell'esame: viene tagliato al 10 novembre 2020 appena arriva e il resto viene cancellato senza essere letto.
 - V20 e V27 contano nel numero delle versioni provate, ma non nella misura di quanto le versioni sono diverse tra loro: comprano e vendono ogni giorno e falserebbero il conto della fortuna.
+
+## Finalisti congelati (29 dicembre 2026, prima di aprire l'esame)
+
+Sull'archivio completo passano tutte e quattro le condizioni solo **V14** (20 azioni meno agitate) e **V23** (la stessa idea in versione pigra, circa 23 ordini l'anno). V22 resta fuori: nella seconda meta' dell'allenamento il suo rendimento per il rischio e' appena sotto l'indice (0,82 contro 0,84). La regola e' la regola.
+
+Tenendo conto delle 29 versioni provate, la probabilita' che il vantaggio sia vero e non fortuna e' stimata al 45% per V14 e al 35% per V23: l'esame serve proprio a questo.
+
+- Il secondo programma (`doppio_controllo.py`), partendo dai file grezzi, ha rifatto le stesse scelte in 251 mesi su 251 e lo stesso conto.
+- L'esame va dal 4 gennaio 2021 all'ultimo giorno disponibile oggi, il 28 dicembre 2026.
+- Liquidita' durante l'esame: titoli di Stato USA a 3 mesi fino a dicembre 2025, poi l'ultimo tasso conosciuto (3,5% annuo). I finalisti sono sempre investiti, quindi pesa pochissimo.
