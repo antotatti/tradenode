@@ -75,10 +75,10 @@ BREVI = ["andamento_1g", "notte_1g", "giorno_1g", "chiusura_nel_range", "ampiezz
          "andamento_1s", "volume_1s"]
 
 
-def esempi(m, X, nomi, quando, passi):
+def esempi(m, X, nomi, quando):
     """Un esempio per ogni titolo e ogni data di decisione. Il risultato e' il rendimento dall'apertura del giorno
     dopo la decisione all'apertura del giorno dopo la decisione successiva, in classifica tra i titoli."""
-    O = m.A["O"]
+    O = m.A["E"]
     date = np.where(quando)[0]
     righe, ris, chi, quando_noto = [], [], [], []
     for a, b in zip(date[:-1], date[1:]):
@@ -106,9 +106,9 @@ def modello(tipo):
                                          l2_regularization=1.0, random_state=0)
 
 
-def ciclo(m, X, nomi, quando, tipi, diario=None, anni_studio=ANNI_DI_STUDIO):
+def ciclo(m, X, nomi, quando, tipi, diario=None, anni_studio=ANNI_DI_STUDIO, fa_esempi=None):
     """Il ciclo prevedi-confronta-correggi. Restituisce la matrice dei punteggi previsti (NaN dove non prevede)."""
-    E, y, data, noto = esempi(m, X, nomi, quando, None)
+    E, y, data, noto = (fa_esempi or esempi)(m, X, nomi, quando)
     P = np.full(m.A["C"].shape, np.nan)
     anno = m.cal.astype("datetime64[Y]").astype(int) + 1970
     primo = anno[data.min()]
@@ -180,12 +180,14 @@ def informazioni_giornata(m):
             "massimo_annuale": ieri(C / mobile(C, 252, "max")),
         }
     ok = np.vstack([np.zeros((1, N), bool), m.investibili[:-1]]) & np.isfinite(O)
+    ok[:m.da + 1] = False
     return {k: classifica(v, ok) for k, v in X.items()}, ok
 
 
-def ciclo_giornata(m, n=5, diario=None, passo=1):
+def ciclo_giornata(m, n=5, diario=None, passo=1, senza=()):
+    """Riparte ogni anno come ciclo(). passo=2 studia un giorno si' e uno no (piu' veloce); senza: informazioni da togliere."""
     X, ok = informazioni_giornata(m)
-    nomi = list(X)
+    nomi = [k for k in X if k not in senza]
     O, C = m.A["O"], m.A["C"]
     anno = m.cal.astype("datetime64[Y]").astype(int) + 1970
     with np.errstate(all="ignore"):

@@ -9,6 +9,7 @@ import warnings
 import numpy as np
 
 import apprendimento as ap
+import correzioni as co
 import motore as mo
 import motore_b as mb
 import versioni as ve
@@ -86,22 +87,8 @@ def prova_calcoli():
     controlla("sharpe sgonfiato: un vantaggio vero passa", mo.sharpe_sgonfiato(caso + 0.0015, sr, 30) > 0.95)
 
 
-def prova_pulizia():
-    T = 300
-    C = np.full((T, 3), 100.0) * np.exp(np.cumsum(np.random.default_rng(0).normal(0, 0.01, (T, 3)), 0))
-    O = np.vstack([C[:1], C[:-1]])
-    V = np.full((T, 3), 1e7)
-    O2, C2 = O.copy(), C.copy()
-    C2[150:, 0] /= 2                       # frazionamento registrato male, volumi normali
-    O2[150:, 0] /= 2
-    O2[150:, 1] *= 0.5                     # crollo vero: volumi enormi
-    C2[150:, 1] *= 0.5
-    V[150, 1] = 5e8
-    C2[200, 2] = C2[199, 2] * 60           # prezzo impossibile
-    o, _, _, c, ok = mo.pulisci(O2, O2, O2, C2, V)
-    controlla("pulizia: frazionamento registrato male corretto", abs(c[150, 0] / c[149, 0] - 1) < 0.05)
-    controlla("pulizia: crollo vero conservato", abs(c[150, 1] / c[149, 1] - 0.5) < 0.05)
-    controlla("pulizia: titolo con prezzi impossibili escluso", ok.tolist() == [True, True, False], str(ok.tolist()))
+def uguale(a, b):
+    return a == b if isinstance(a, mo.Cambi) else np.array_equal(a, b)
 
 
 def decisioni_di(m, sigla):
@@ -114,6 +101,13 @@ def decisioni_di(m, sigla):
     if sigla == "V19":
         q = m.fine_settimana
         return ap.scegli(m, ap.ciclo(m, X, ap.BREVI, q, ["alberi"], anni_studio=3), q)[0]
+    if sigla in ("V21", "V22", "V23"):
+        return getattr(co, sigla.lower())(m)[0]
+    if sigla in ("V24", "V25", "V26"):
+        X["_beta_vero"] = co.beta_vero(m)
+        P = co.ciclo_a_rischio(m, X, anni_studio=3)
+        dec = ap.scegli(m, P if sigla == "V24" else co.solo_calme(m, P, 40), m.fine_mese)[0]
+        return co.con_filtro(m, dec) if sigla == "V26" else dec
 
 
 def prova_niente_futuro():
@@ -123,10 +117,10 @@ def prova_niente_futuro():
     t0 = int(np.where(a.fine_mese & a.fine_settimana & (np.arange(a.T) > 1700))[0][0])
     b = mercato_finto(5, rumore_dopo=t0)
     controlla("i due mercati sono diversi dopo il giorno scelto", not np.allclose(a.A["C"][t0 + 1:], b.A["C"][t0 + 1:]))
-    for s in list(ve.ELENCO) + ["V17", "V19"]:
+    for s in list(ve.ELENCO) + ["V17", "V19", "V21", "V22", "V23", "V24", "V25", "V26"]:
         x, y = decisioni_di(a, s), decisioni_di(b, s)
         gx, gy = sorted(t for t in x if t <= t0), sorted(t for t in y if t <= t0)
-        uguali = gx == gy and all(np.array_equal(x[t], y[t]) for t in gx)
+        uguali = gx == gy and all(uguale(x[t], y[t]) for t in gx)
         dopo = any(t > t0 for t in x)
         controlla("niente futuro: " + s, uguali and len(gx) > 0 and dopo, "%d decisioni" % len(gx))
 
@@ -160,12 +154,19 @@ def prova_due_motori():
     b = mb.conto(mb.in_liste(O), mb.in_liste(C), {t: {j: float(w[j]) for j in np.nonzero(w)[0]} for t, w in dec.items()},
                  0.001, m.rf.tolist(), 300, 2250)
     controlla("i due motori coincidono", mb.confronta(a, b) < 1e-3, "scarto massimo %.5f%%" % (100 * mb.confronta(a, b)))
+    dec, i = co.v23(m)
+    a = mo.simula(O, C, dec, 0.001, m.rf, i, 2250)
+    b = mb.conto(mb.in_liste(O), mb.in_liste(C), {t: (set(c.tieni.tolist()), c.entra.tolist()) for t, c in dec.items()},
+                 0.001, m.rf.tolist(), i, 2250)
+    controlla("i due motori coincidono anche con le decisioni pigre", mb.confronta(a["valore"], b) < 1e-3,
+              "scarto massimo %.5f%%, %d ordini" % (100 * mb.confronta(a["valore"], b), a["ordini"].sum()))
+    u = mo.unisci([a, a], 0.0, m.cal)
+    controlla("unire un conto con se stesso non cambia nulla", np.allclose(u["valore"], a["valore"]))
 
 
 if __name__ == "__main__":
     prova_a_mano()
     prova_calcoli()
-    prova_pulizia()
     prova_due_motori()
     prova_niente_futuro()
     print("tutte le prove superate")

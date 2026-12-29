@@ -68,7 +68,7 @@ Difetto noto: nell'archivio mancano molti titoli poi spariti dalla borsa. Si usa
 | V19 | **Algoritmo che impara** solo dall'andamento dell'ultimo giorno e dell'ultima settimana, prevede i 5 giorni dopo | idea di Antonio |
 | V20 | **Algoritmo che impara**, compra all'apertura e vende alla chiusura dello stesso giorno, 5 azioni | idea di Antonio, come il bot attuale |
 
-Gli algoritmi che imparano studiano almeno 5 anni, prevedono l'anno dopo senza vederlo, poi aggiungono quell'anno (errori compresi) e ripartono: 15 cicli tra il 2006 e il 2020.
+Gli algoritmi che imparano studiano almeno 5 anni, prevedono l'anno dopo senza vederlo, poi aggiungono quell'anno (errori compresi) e ripartono: 16 cicli tra il 2005 e il 2020.
 
 ## Giri di correzione: al massimo altre 10 versioni
 
@@ -119,3 +119,14 @@ Cosa hanno detto gli errori del primo giro, guardando solo l'allenamento:
 | V29 | Un terzo V21, un terzo V23, un terzo V25 | come sopra, con dentro l'algoritmo che impara |
 
 V30 resta di riserva. Totale versioni provate: 29.
+
+## Cambio di archivio (29 dicembre 2026, prima di rifare le prove)
+
+Dopo il secondo giro e' stato trovato un archivio gratuito migliore: github.com/Johnbrick123/sp500-data. Contiene **tutte** le aziende dell'S&P 500 giorno per giorno, anche quelle fallite o comprate da altri, con i prezzi controllati contro la banca dati universitaria CRSP. Il primo archivio ne perdeva fino a 4 su 10 nei primi anni: era il difetto dichiarato sopra, e gonfiava i risultati.
+
+L'allenamento viene quindi **rifatto da capo sull'archivio nuovo**, con le stesse 29 versioni, gli stessi periodi, costi e criteri. Non si aggiungono versioni. Valgono solo i risultati nuovi; quelli vecchi restano annotati per confronto.
+
+- Dove manca il prezzo di apertura (aziende sparite prima del 2015) l'ordine si esegue alla chiusura dello stesso giorno.
+- Quando un titolo dell'indice viene sospeso e non si riesce a vendere, si contabilizza il primo prezzo a cui si e' scambiato davvero.
+- Il file scaricato contiene anche gli anni dell'esame: viene tagliato al 10 novembre 2020 appena arriva e il resto viene cancellato senza essere letto.
+- V20 e V27 contano nel numero delle versioni provate, ma non nella misura di quanto le versioni sono diverse tra loro: comprano e vendono ogni giorno e falserebbero il conto della fortuna.

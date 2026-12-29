@@ -17,60 +17,24 @@ import numpy as np
 GIORNI_ANNO = 252
 
 
-# ---------------------------------------------------------------- pulizia dei dati
-
-def pulisci(O, H, L, C, VAL, quando=None):
-    """Corregge gli errori evidenti dell'archivio con una regola unica, senza guardare i nomi dei titoli.
-
-    - Salto notturno oltre il 40% con volumi normali (meno di 6 volte il solito): non e' un crollo vero ma
-      un'operazione societaria registrata male. I prezzi precedenti vengono riallineati.
-    - Titoli che, dopo la correzione, hanno ancora un giorno oltre +200% o sotto -90%, oppure piu' di 3
-      correzioni: dati inaffidabili, esclusi.
-    VAL e' il controvalore scambiato (prezzo x volume), che i frazionamenti non cambiano.
-    quando: maschera dei giorni che servono; il resto viene cancellato, cosi' i dati sporchi che Yahoo
-    lascia sotto la sigla di un'azienda sparita non fanno danni.
-    Restituisce O, H, L, C corretti e la maschera dei titoli affidabili.
-    """
-    O, H, L, C = (x.astype(np.float64).copy() for x in (O, H, L, C))
-    T, N = C.shape
-    if quando is not None:
-        for M in (O, H, L, C):
-            M[~quando] = np.nan
-    ok = np.ones(N, bool)
-    for j in range(N):
-        c = C[:, j]
-        vivi = np.where(np.isfinite(c) & (c > 0))[0]
-        if len(vivi) < 2:
-            ok[j] = False
-            continue
-        prec = vivi[:-1]
-        oggi = vivi[1:]
-        with np.errstate(all="ignore"):
-            salto = O[oggi, j] / c[prec] - 1
-        correzioni = 0
-        for k in np.where(np.abs(salto) > 0.40)[0]:
-            g, p = oggi[k], prec[k]
-            storia = VAL[max(0, g - 60):g, j]
-            storia = storia[np.isfinite(storia)]
-            normale = np.median(storia) if len(storia) >= 20 else np.nan
-            if np.isfinite(normale) and normale > 0 and VAL[g, j] / normale < 6:
-                f = O[g, j] / C[p, j]
-                for M in (O, H, L, C):
-                    M[:g, j] *= f
-                correzioni += 1
-        c = C[vivi, j]
-        r = c[1:] / c[:-1] - 1
-        if correzioni > 3 or (len(r) and (r.max() > 2.0 or r.min() < -0.90)):
-            ok[j] = False
-    return O, H, L, C, ok
-
-
 # ---------------------------------------------------------------- simulazione
+
+class Cambi:
+    """Decisione "pigra": cosa tenere e cosa far entrare; il resto si vende."""
+
+    def __init__(self, tieni, entra):
+        self.tieni = np.asarray(sorted(tieni), int)
+        self.entra = np.asarray(list(entra), int)
+
+    def __eq__(self, altro):
+        return (isinstance(altro, Cambi) and np.array_equal(self.tieni, altro.tieni)
+                and np.array_equal(self.entra, altro.entra))
 
 def simula(O, C, decisioni, costo, rf, inizio, fine, banda=0.0):
     """Conto simulato con esecuzione all'apertura successiva.
 
-    decisioni: dizionario {t: vettore dei pesi (N,)} deciso alla chiusura di t.
+    decisioni: dizionario {t: vettore dei pesi (N,)} deciso alla chiusura di t, oppure {t: Cambi(tieni, entra)}:
+    vende chi non e' da tenere, divide l'incasso in parti uguali tra chi entra e non tocca gli altri.
     costo: quota pagata su ogni euro scambiato (numero, oppure vettore di N numeri).
     banda: se la somma degli scostamenti dai pesi voluti e' sotto la banda, non si tocca nulla.
     Restituisce il valore del conto (1,0 all'inizio), gli scambi per giorno, gli ordini e la quota investita.
@@ -91,7 +55,24 @@ def simula(O, C, decisioni, costo, rf, inizio, fine, banda=0.0):
             notte = O[g, tenuti] / C[g - 1, tenuti]
             quote[tenuti] *= np.where(np.isfinite(notte), notte, 1.0)
         w = decisioni.get(g - 1)
-        if w is not None:
+        if isinstance(w, Cambi):
+            tot = quote.sum() + cassa
+            quota_ok = np.isfinite(O[g]) & np.isfinite(C[g])
+            fuori = quote.copy()
+            fuori[w.tieni] = 0.0
+            incasso = float((fuori * (1 - costo)).sum())
+            quote = quote - fuori
+            cassa += incasso
+            entra = np.array([j for j in w.entra if quota_ok[j]], int)
+            comprato = 0.0
+            if len(entra) and cassa > 1e-9:
+                per_uno = cassa / len(entra)
+                quote[entra] += per_uno / (1 + costo[entra])
+                comprato = float((per_uno / (1 + costo[entra])).sum())
+                cassa = 0.0
+            scambi[i] = (fuori.sum() + comprato) / tot
+            ordini[i] = int((fuori > 0).sum() + len(entra))
+        elif w is not None:
             tot = quote.sum() + cassa
             w = np.where(np.isfinite(O[g]) & np.isfinite(C[g]), w, 0.0)  # chi non quota oggi non si compra
             delta = w * tot - quote
@@ -136,6 +117,35 @@ def simula_giornata(O, C, scelte, costo, rf, inizio, fine):
                 r = x.mean() - 2 * costo
                 ordini[i], scambi[i], inv[i] = 2 * len(x), 2.0, 1.0
         valore[i] = valore[i - 1] * (1 + r)
+    return {"valore": valore, "scambi": scambi, "ordini": ordini, "investito": inv, "inizio": inizio, "fine": fine}
+
+
+def unisci(conti, costo, cal):
+    """Piu' conti tenuti in parti uguali, riportate alla pari a ogni inizio d'anno pagando il costo sugli spostamenti."""
+    inizio = max(s["inizio"] for s in conti)
+    fine = conti[0]["fine"]
+    pezzi = [s["valore"][inizio - s["inizio"]:] for s in conti]
+    n = len(pezzi[0])
+    k = len(conti)
+    parti = np.full(k, 1.0 / k)
+    valore, scambi, ordini, inv = np.ones(n), np.zeros(n), np.zeros(n, int), np.zeros(n)
+    anno = cal.astype("datetime64[Y]")
+    for i in range(1, n):
+        g = inizio + i
+        parti = parti * np.array([p[i] / p[i - 1] for p in pezzi])
+        if anno[g] != anno[g - 1]:
+            tot = parti.sum()
+            mossi = np.abs(tot / k - parti).sum()
+            parti = np.full(k, (tot - mossi * costo) / k)
+            scambi[i] += mossi / tot
+            ordini[i] += k
+        valore[i] = parti.sum()
+        peso = parti / valore[i]
+        for a, s in zip(peso, conti):
+            q = i + inizio - s["inizio"]
+            scambi[i] += a * s["scambi"][q]
+            ordini[i] += s["ordini"][q]
+            inv[i] += a * s["investito"][q]
     return {"valore": valore, "scambi": scambi, "ordini": ordini, "investito": inv, "inizio": inizio, "fine": fine}
 
 

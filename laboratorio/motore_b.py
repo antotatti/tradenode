@@ -23,7 +23,20 @@ def conto(aperture, chiusure, decisioni, costo, liquidita, inizio, fine, banda=0
 
     for g in range(inizio + 1, fine + 1):
         piano = decisioni.get(g - 1)
-        if piano is not None:
+        if isinstance(piano, tuple):       # decisione "pigra": (da tenere, da far entrare)
+            tieni, entra = piano
+            for j in list(quote):
+                if j not in tieni:
+                    p = aperture[g][j]
+                    cassa += quote[j] * (p if numero(p) else ultimo[j]) * (1 - c(j))
+                    del quote[j]
+            nuovi = [j for j in entra if numero(aperture[g][j]) and numero(chiusure[g][j])]
+            if nuovi and cassa > 1e-9:
+                parte = cassa / len(nuovi)
+                for j in nuovi:
+                    quote[j] = quote.get(j, 0.0) + parte / (1 + c(j)) / aperture[g][j]
+                cassa = 0.0
+        elif piano is not None:
             prezzi = {}
             for j in set(quote) | set(piano):
                 p = aperture[g][j]

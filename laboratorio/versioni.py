@@ -88,16 +88,14 @@ def v05(m):
     C = m.F["C"]
     j = m.f["spy"]
     T = m.T
-    mese = m.cal.astype("datetime64[M]")
     dentro = np.zeros(T, bool)
     fm = np.where(m.fine_mese)[0]
     for t in fm:
         dentro[t:min(T, t + 4)] = True
-    # il primo mese dell'archivio e l'ultimo (incompleto) non contano come "fine mese" se mancano i giorni dopo
     dec = {}
     prima = None
-    for t in range(21, T - 1):
-        ora = bool(dentro[t + 1]) and mese[t + 1] is not None
+    for t in range(max(21, m.da), T - 1):
+        ora = bool(dentro[t + 1])
         if ora != prima:
             dec[t] = _pesi(C.shape[1], [j] if ora else [])
             prima = ora
@@ -127,7 +125,7 @@ def v06(m):
     j = m.f["spy"]
     M200, M5, R = media(C, 200)[:, j], media(C, 5)[:, j], rsi(C[:, j], 2)
     dec, dentro = {}, False
-    inizio = 199
+    inizio = max(199, m.da)
     dec[inizio] = _pesi(C.shape[1], [])
     for t in range(inizio, m.T):
         c = C[t, j]

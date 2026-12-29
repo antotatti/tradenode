@@ -13,6 +13,7 @@ import warnings
 import numpy as np
 
 import apprendimento as ap
+import correzioni as co
 import motore as mo
 import versioni as ve
 from dati import carica
@@ -42,7 +43,7 @@ class Banco:
         k = (inizio, fine)
         if k not in self._spy:
             m = self.m
-            self._spy[k] = mo.simula(m.F["O"], m.F["C"], {inizio: tieni_spy(m)}, ve.COSTO_FONDI, m.rf, inizio, fine)
+            self._spy[k] = mo.simula(m.F["E"], m.F["C"], {inizio: tieni_spy(m)}, ve.COSTO_FONDI, m.rf, inizio, fine)
         return self._spy[k]
 
     def media(self, inizio, fine):
@@ -55,30 +56,38 @@ class Banco:
                 c = np.where(m.investibili[inizio])[0]
                 w[c] = 1 / len(c)
                 dec[inizio] = w
-            self._media[k] = mo.simula(m.A["O"], m.A["C"], dec, ve.COSTO_AZIONI, m.rf, inizio, fine)
+            self._media[k] = mo.simula(m.A["E"], m.A["C"], dec, ve.COSTO_AZIONI, m.rf, inizio, fine)
         return self._media[k]
 
-    def prova(self, tipo, decisioni, inizio, fine=None, banda=0.0):
+    def conto(self, tipo, decisioni, inizio, k=1.0, banda=0.0):
+        """Il conto simulato di una versione con i costi moltiplicati per k."""
         m = self.m
-        fine = m.T - 1 if fine is None else fine
-        esiti = {}
-        for nome, k in (("base", 1.0), ("resistenza", RESISTENZA)):
-            if tipo == "fondi":
-                s = mo.simula(m.F["O"], m.F["C"], decisioni, ve.COSTO_FONDI * k, m.rf, inizio, fine, banda)
-            elif tipo == "azioni":
-                s = mo.simula(m.A["O"], m.A["C"], decisioni, ve.COSTO_AZIONI * k, m.rf, inizio, fine, banda)
-            else:
-                s = mo.simula_giornata(m.A["O"], m.A["C"], decisioni, ve.COSTO_AZIONI * k, m.rf, inizio, fine)
-            esiti[nome] = s
-        spy = self.spy(inizio, fine)
-        p = {"spy": mo.pagella(esiti["base"], spy, m.rf), "resistenza": mo.pagella(esiti["resistenza"], spy, m.rf)}
+        if tipo == "fondi":
+            return mo.simula(m.F["E"], m.F["C"], decisioni, ve.COSTO_FONDI * k, m.rf, inizio, m.T - 1, banda)
+        if tipo == "azioni":
+            return mo.simula(m.A["E"], m.A["C"], decisioni, ve.COSTO_AZIONI * k, m.rf, inizio, m.T - 1, banda)
+        return mo.simula_giornata(m.A["O"], m.A["C"], decisioni, ve.COSTO_AZIONI * k, m.rf, inizio, m.T - 1)
+
+    def giudica(self, tipo, base, resistenza):
+        """tipo "fondi" si confronta solo con l'S&P 500, gli altri anche con la media degli stessi titoli."""
+        rf = self.m.rf
+        spy = self.spy(base["inizio"], base["fine"])
+        p = {"spy": mo.pagella(base, spy, rf), "resistenza": mo.pagella(resistenza, spy, rf), "_sim": base,
+             "_resistenza": resistenza, "tipo": tipo}
         if tipo != "fondi":
-            med = self.media(inizio, fine)
-            p["media"] = mo.pagella(esiti["base"], med, m.rf)
-            p["resistenza_media"] = mo.pagella(esiti["resistenza"], med, m.rf)
-        p["_sim"] = esiti["base"]
-        p["tipo"] = tipo
+            med = self.media(base["inizio"], base["fine"])
+            p["media"] = mo.pagella(base, med, rf)
+            p["resistenza_media"] = mo.pagella(resistenza, med, rf)
         return p
+
+    def prova(self, tipo, decisioni, inizio, banda=0.0):
+        return self.giudica(tipo, self.conto(tipo, decisioni, inizio, 1.0, banda),
+                            self.conto(tipo, decisioni, inizio, RESISTENZA, banda))
+
+    def unione(self, prove):
+        """Piu' versioni insieme, in parti uguali una volta l'anno."""
+        return self.giudica("misto", mo.unisci([p["_sim"] for p in prove], ve.COSTO_AZIONI, self.m.cal),
+                            mo.unisci([p["_resistenza"] for p in prove], ve.COSTO_AZIONI * RESISTENZA, self.m.cal))
 
 
 def condizioni(p):
@@ -157,6 +166,35 @@ def primo_giro(m, dico=print):
     return esiti, diari
 
 
+def secondo_giro(m, esiti, diari, dico=print):
+    """Le correzioni V21-V29 del protocollo."""
+    b = Banco(m)
+
+    def fatto(s, nome, p):
+        esiti[s] = (nome, p)
+        dico("%s %s" % (s, nome))
+    for s, nome, tipo, f in (("V21", "S&P 500 con quattro orologi", "fondi", co.v21),
+                             ("V22", "Azioni calme con filtro di mercato", "azioni", co.v22),
+                             ("V23", "Azioni calme, versione pigra", "azioni", co.v23)):
+        dec, inizio = f(m)
+        fatto(s, nome, b.prova(tipo, dec, inizio))
+    X = ap.informazioni(m)
+    X["_beta_vero"] = co.beta_vero(m)
+    diari["V24"] = []
+    P = co.ciclo_a_rischio(m, X, diari["V24"])
+    dec, inizio = ap.scegli(m, P, m.fine_mese)
+    fatto("V24", "Impara il rendimento per il rischio", b.prova("azioni", dec, inizio))
+    dec, inizio = ap.scegli(m, co.solo_calme(m, P), m.fine_mese)
+    fatto("V25", "Impara, solo tra le azioni calme", b.prova("azioni", dec, inizio))
+    fatto("V26", "Come V25 con filtro di mercato", b.prova("azioni", co.con_filtro(m, dec), inizio))
+    diari["V27"] = []
+    scelte = ap.ciclo_giornata(m, diario=diari["V27"], senza=("salto_apertura",))
+    fatto("V27", "In giornata, senza vedere l'apertura", b.prova("giornata", scelte, min(scelte) - 1))
+    fatto("V28", "Meta' V21 e meta' V23", b.unione([esiti["V21"][1], esiti["V23"][1]]))
+    fatto("V29", "Un terzo V21, V23 e V25", b.unione([esiti["V21"][1], esiti["V23"][1], esiti["V25"][1]]))
+    return esiti, diari
+
+
 def stampa(righe):
     print("%-4s %-38s %7s %7s %6s %6s %6s %6s %6s %6s %7s %6s  %s" % (
         "", "", "annuo", "S&P", "calo", "S&P", "Sharpe", "S&P", "alfa", "t", "ordini", "media", "condizioni"))
@@ -168,17 +206,47 @@ def stampa(righe):
             "".join("S" if v else "." for v in d["condizioni"].values()), "PROMOSSA" if d["promossa"] else ""))
 
 
+def fortuna(righe, esiti):
+    """Quanto il vantaggio di ogni versione resiste al fatto di averne provate tante."""
+    serie = {s: serie_vantaggio(p) for s, (n, p) in esiti.items()}
+    sr = [x.mean() / x.std(ddof=1) for x in serie.values()]
+    for d in righe:
+        d["prob_vero"] = round(mo.sharpe_sgonfiato(serie[d["versione"]], sr, len(serie)), 4)
+    n = min(len(x) for x in serie.values())
+    return mo.prob_sovradattamento(np.column_stack([x[-n:] for x in serie.values()]))
+
+
+def finalisti(righe, quanti=3):
+    """Le regole del protocollo: tutte le condizioni, poi le piu' solide."""
+    buone = [d for d in righe if d["promossa"]]
+    return [d["versione"] for d in sorted(buone, key=lambda d: -d["solidita_t"])[:quanti]]
+
+
 def main(percorso, cartella):
     m = carica(percorso)
     controlla_periodo(m)
     esiti, diari = primo_giro(m)
+    esiti, diari = secondo_giro(m, esiti, diari)
+    if len(esiti) > MASSIMO_VERSIONI:
+        raise SystemExit("Troppe versioni: il protocollo ne ammette %d." % MASSIMO_VERSIONI)
     righe = [riga(s, n, m, p) for s, (n, p) in esiti.items()]
+    pbo = fortuna(righe, esiti)
     stampa(righe)
+    f = finalisti(righe)
+    print("probabilita' di sovradattamento: %.0f%% | versioni provate: %d | finalisti: %s" % (100 * pbo, len(righe), ", ".join(f) or "nessuno"))
     os.makedirs(cartella, exist_ok=True)
-    with open(os.path.join(cartella, "giro1.json"), "w") as f:
-        json.dump({"righe": righe, "diari": diari}, f, indent=1, ensure_ascii=False)
-    np.savez_compressed(os.path.join(cartella, "giro1_vantaggi.npz"),
-                        **{s: np.concatenate([[p["_sim"]["inizio"]], serie_vantaggio(p)]) for s, (n, p) in esiti.items()})
+    with open(os.path.join(cartella, "allenamento.json"), "w") as h:
+        json.dump({"periodo": [str(m.cal[0]), str(m.cal[-1])], "versioni_provate": len(righe), "finalisti": f,
+                   "prob_sovradattamento": round(pbo, 4), "righe": righe, "diari": diari}, h, indent=1, ensure_ascii=False)
+    passi = {}
+    for s, (n, p) in esiti.items():     # curve settimanali, per i grafici del rapporto
+        v, i = p["_sim"]["valore"], p["_sim"]["inizio"]
+        k = np.arange(0, len(v), 5)
+        passi[s] = {"date": [str(x) for x in m.cal[i + k]], "valore": [round(float(x), 5) for x in v[k]],
+                    "spy": [round(float(x), 5) for x in Banco(m).spy(i, m.T - 1)["valore"][k]]}
+    with open(os.path.join(cartella, "curve_allenamento.json"), "w") as h:
+        json.dump({s: passi[s] for s in set(f) | {"V01", "V20", "V18"}}, h)
+    return m, esiti, righe
 
 
 if __name__ == "__main__":
