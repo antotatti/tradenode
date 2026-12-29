@@ -67,7 +67,7 @@ Dopo i primi due giri abbiamo aggiunto un'informazione che mancava: la disoccupa
 | 2000-2020 (allenamento) | 10,0% | 6,2% | 34% | 55% |
 | 2021-2026 (solo per informazione) | 8,4% | 13,5% | 24% | 24% |
 
-Ha protetto dalle recessioni per settant'anni, ma dal 2021 ha dato solo falsi allarmi: cinque uscite, cinque rimbalzi persi. Da quando l'idea e' stata pubblicata, a gennaio 2016, ha reso il 10,6% l'anno contro il 14,5% dell'indice. Non e' promossa.
+Ha protetto dalle recessioni per settant'anni, ma dal 2021 ha dato solo falsi allarmi: quattro uscite, e ogni volta l'indice e' salito mentre era fuori (tra il 5% e il 10%). Da quando l'idea e' stata pubblicata, a gennaio 2016, ha reso il 10,6% l'anno contro il 14,5% dell'indice. Non e' promossa.
 
 Le altre due non sono andate meglio: V31 (settori con lo stesso filtro) non regge nella seconda meta' dell'allenamento, V32 (impara da sola quando uscire) non e' mai uscita, quindi e' uguale all'indice.
 

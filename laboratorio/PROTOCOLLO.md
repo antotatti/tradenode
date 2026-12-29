@@ -177,7 +177,7 @@ Chi passa va in diretta dal 4 gennaio 2027, con soldi finti. Versioni provate in
 
 ### Esito dell'allenamento del terzo giro (29 dicembre 2026)
 
-- **V30**: 10,0% l'anno contro 6,2% dell'indice, calo massimo 34% contro 55%. Rispetta le condizioni 1, 2 e 4 ma **non la 3**: nella seconda meta' (2010-2020) il rendimento per il rischio e' 0,81 contro 0,84, per tre falsi allarmi (maggio 2010, gennaio 2019, aprile 2020). Non promossa.
+- **V30**: 10,0% l'anno contro 6,2% dell'indice, calo massimo 34% contro 55%. Rispetta le condizioni 1, 2 e 4 ma **non la 3**: nella seconda meta' (2010-2020) il rendimento per il rischio e' 0,81 contro 0,84, per due falsi allarmi (gennaio 2019 e aprile 2020). Non promossa.
 - **V31**: 10,9% l'anno, calo 30%. Stesso difetto, piu' marcato (0,69 contro 0,84). Non promossa.
 - **V32**: in 251 mesi non ha mai previsto un rendimento sotto la liquidita', quindi e' rimasta sempre investita: uguale all'indice. Non ha imparato niente di utile. Non promossa.
 
@@ -187,7 +187,7 @@ Chi passa va in diretta dal 4 gennaio 2027, con soldi finti. Versioni provate in
 
 - **Superato:** 14,0% l'anno contro 13,6% dell'indice, calo massimo 33% contro 45%, 14 uscite in 51 anni. Un secondo programma scritto a parte (`doppio_controllo_v30.py`) da' gli stessi numeri.
 - **Non dipende da un numero fortunato:** cambiando la media dei prezzi (150, 200, 250 giorni) e quella della disoccupazione (6, 9, 12, 15 mesi) il rendimento per il rischio resta migliore dell'indice in 24 prove su 24.
-- **Solo per informazione, gli ultimi anni.** Nel 2021-2026: 8,4% l'anno contro 13,5%, con lo stesso calo massimo (24%). Cinque uscite, tutte falsi allarmi. Da quando l'idea e' stata pubblicata, a gennaio 2016: 10,6% contro 14,5%.
+- **Solo per informazione, gli ultimi anni.** Nel 2021-2026: 8,4% l'anno contro 13,5%, con lo stesso calo massimo (24%). Quattro uscite, tutte falsi allarmi. Da quando l'idea e' stata pubblicata, a gennaio 2016: 10,6% contro 14,5%.
 - **Conclusione:** V30 non e' promossa e non va in diretta. Ha protetto nelle recessioni di settant'anni, ma da quando tutti la conoscono ha solo fatto perdere rimbalzi. In diretta darebbe circa un segnale l'anno: servirebbero decenni per giudicarla.
 
 Versioni provate in tutto: 32. Promosse: nessuna.
