@@ -281,4 +281,6 @@ Versioni provate in tutto: 37.
 
 **Controlli prima di accendere la diretta.** Rifatta un mese alla volta su 14 mesi veri (settembre 2019 - ottobre 2020, crollo del Covid compreso), dando al programma solo i giorni gia' passati, fa le stesse scelte e lo stesso guadagno del laboratorio. Il secondo programma e' d'accordo in 14 mesi su 14. Al primo tentativo aveva trovato una differenza: due titoli con la stessa previsione finivano in ordine diverso. Corretta arrotondando le previsioni, e rifatto tutto da capo: i numeri qui sopra sono quelli dopo la correzione.
 
+**Correzione a una riga del primo giro.** Con l'archivio nuovo gli esempi cominciano a fine 1999, quindi gli algoritmi che decidono ogni mese o ogni settimana prevedono dal 2004: i cicli sono 17, non 16. Restano 16, dal 2005, solo per V20 e V27.
+
 Versioni provate in tutto: 37. Promosse: nessuna.

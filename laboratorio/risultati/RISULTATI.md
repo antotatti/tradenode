@@ -55,7 +55,7 @@ Il secondo programma, scritto a parte, ha rifatto le stesse scelte in 251 mesi s
 | V28 | Meta' V21 e meta' V23 | 8,8% | 6,2% | 31% | 55% | 0,64 | 0,32 | 31 | no: non regge in tutte e due le meta' |
 | V29 | Un terzo V21, V23 e V25 | 9,0% | 9,2% | 33% | 55% | 0,63 | 0,49 | 419 | no: non regge in tutte e due le meta' |
 
-L'S&P 500 cambia da riga a riga perche' ogni versione si confronta sugli stessi giorni in cui ha lavorato: quelle che imparano partono dal 2005.
+L'S&P 500 cambia da riga a riga perche' ogni versione si confronta sugli stessi giorni in cui ha lavorato: quelle che imparano partono dal 2004, quelle che comprano e vendono in giornata dal 2005.
 
 ## Terzo giro: un ingrediente nuovo, l'economia
 
@@ -101,7 +101,7 @@ L'algoritmo che impara ripartiva solo a gennaio. Ora riparte ogni mese, studiand
 
 Riallenarsi piu' spesso non ha reso le previsioni piu' giuste: 51,9%, come prima. E 376 giocatori su 1.000 avrebbero fatto meglio di V37 scegliendo a caso tra gli stessi titoli: il merito era delle azioni calme e del filtro, non di quello che aveva imparato.
 
-Nessuna e' promossa. V37 e' quella che ci va piu' vicino e **va avanti da sola in diretta**, un mese alla volta, con soldi finti: il [diario](../diretta/DIARIO.md) dice come va. Il primo giudizio e' a fine dicembre 2028. Nel passato, in 24 mesi, avrebbe battuto l'S&P 500 solo 4 volte su 10.
+Nessuna e' promossa. V37 e' quella che ci va piu' vicino e **va avanti da sola in diretta**, un mese alla volta, con soldi finti: il [diario](https://github.com/antotatti/tradenode/blob/main/laboratorio/diretta/DIARIO.md) dice come va. Il primo giudizio e' a fine dicembre 2028. Nel passato, in 24 mesi, avrebbe battuto l'S&P 500 solo 4 volte su 10.
 
 ## Cosa abbiamo imparato
 
