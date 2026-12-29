@@ -87,7 +87,7 @@ Nei due periodi mostrati nel video:
 | novembre 2022 - novembre 2024 | -10,6% | +6,2% | +50,2% |
 | novembre 2024 - novembre 2026 | +34,5% | +18,3% | +37,2% |
 
-Nel secondo periodo il robot aveva pero' oscillato meno dell'oro: calo massimo 13% contro 35%. Cambiando broker, pero', il risultato cambia di 16 punti in tutti e due i periodi: conta piu' il caso della regola. Senza costi, nel 2011-2020 renderebbe tra il 7% e l'11% l'anno, comunque meno dell'S&P 500, e lo spread si mangia quel guadagno. Non e' promossa.
+Nel secondo periodo il robot aveva pero' oscillato meno dell'oro: calo massimo 13% contro 35%. Cambiando broker il risultato cambia di 16 punti in tutti e due i periodi: conta piu' il caso della regola. Senza costi, nel 2011-2020 renderebbe tra il 7% e l'11% l'anno, comunque meno dell'S&P 500, e lo spread si mangia quel guadagno. Non e' promossa.
 
 ## Cosa abbiamo imparato
 
