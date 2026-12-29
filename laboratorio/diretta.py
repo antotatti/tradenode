@@ -331,10 +331,10 @@ def diario(reg):
 
 # ------------------------------------------------------------ dal terminale
 
-def main(archivio, uscita, prova=False):
+def main(archivio, uscita, prova=False, adesso=None):
     from dati import carica
     from prepara_archivio import prepara
-    adesso = dt.datetime.now(dt.timezone.utc)
+    adesso = adesso or dt.datetime.now(dt.timezone.utc)
     ultimo = ultimo_giorno(archivio)
     atteso, motivo = quando.mese_da_fare(adesso, {x["decisione"][:7] for x in quando.leggi_registro()["mesi"]})
     if prova:
