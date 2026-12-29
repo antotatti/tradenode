@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+dati_grezzi/
+*.npz

@@ -92,3 +92,7 @@ Le stesse condizioni 1, 2 e 4 sul periodo d'esame. Se non passa nessuno si scriv
 ## Doppio controllo
 
 Ogni finalista viene ricalcolato da un **secondo programma scritto in modo diverso**. Se i due risultati non coincidono, non si va avanti finche' non si capisce perche'. Per chi vuole un parere esterno c'e' anche una scheda da dare a Gemini o ChatGPT, versione gratuita, con le regole ma senza i risultati.
+
+## Note aggiunte (sempre prima dei risultati)
+
+- 29 dicembre 2026, prima di lanciare le prove: per le azioni la solidita' del vantaggio e' la piu' bassa tra quella misurata contro l'S&P 500 e quella contro la media degli stessi titoli. V04 non fa operazioni se il peso cambierebbe di meno di 10 punti. Pulizia dei dati e contabilita' sono in `motore.py`, provate su un mercato inventato con `prove.py`.
