@@ -168,3 +168,9 @@ Aperto una volta sola alle 10:34 UTC, con il programma gia' congelato. **Nessuna
 Chi passa va in diretta dal 4 gennaio 2027, con soldi finti. Versioni provate in tutto: 32.
 
 **Limiti dichiarati.** La disoccupazione viene corretta di qualche decimo negli anni successivi e qui si usa la serie corretta. Prima del 2000 dell'indice esiste solo il prezzo di chiusura, quindi l'ordine si esegue alla chiusura del giorno dopo.
+
+**Precisazioni decise prima di lanciare le prove.**
+
+- Trovato un archivio pubblico con tutte le edizioni mensili dei dati economici (FRED-MD). Nel 2000-2020 si usano quindi i numeri **come erano noti in quel momento**, senza le correzioni successive: il limite dichiarato sopra resta solo per gli anni prima del 1999.
+- Quell'archivio parte dal 1959, quindi V32 studia dal febbraio 1960 e non dal 1954: le recessioni prima del 2000 sono sei, non nove.
+- V32 e' un modello lineare che resta fuori quando prevede, per il mese dopo, un rendimento dell'indice sotto la liquidita'.

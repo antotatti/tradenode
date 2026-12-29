@@ -12,6 +12,7 @@ import apprendimento as ap
 import correzioni as co
 import motore as mo
 import motore_b as mb
+import terzo_giro as tg
 import versioni as ve
 from dati import FONDI, Mercato
 
@@ -137,6 +138,35 @@ def prova_niente_futuro():
     controlla("niente futuro: V20", len(gx) > 0 and all(np.array_equal(x[t], y[t]) for t in gx), "%d giornate" % len(gx))
 
 
+def prova_terzo_giro():
+    """V30-V32: si rovinano prezzi, indice ed economia dopo un certo mese; le decisioni fino a quel mese non devono cambiare."""
+    eco, (g, v, liq) = tg.leggi_economia(), tg.leggi_indice()
+    taglio = "2008-06"
+    q = np.random.default_rng(4)
+    eco2 = {k: (dict(x) if k <= taglio else {a: b + q.normal(0, 3) for a, b in x.items()}) for k, x in eco.items()}
+    dopo = g > np.datetime64("2008-06-30")
+    v2 = v.copy()
+    v2[dopo] *= np.exp(np.cumsum(q.normal(0, 0.02, dopo.sum())))
+    m1 = tg.mercato_lungo("1999-12-31", "2020-10-30")
+    m2 = tg.mercato_lungo("1999-12-31", "2020-10-30")
+    j = m2.f["spy"]
+    m2.F["C"][:, j] = m2.F["E"][:, j] = v2[:m2.T]
+    for nome, f in (("V30", lambda m, e, i: tg.v30(m, e)), ("V32", lambda m, e, i: tg.v32(m, e, indice=i))):
+        x, y = f(m1, eco, (g, v, liq))[0], f(m2, eco2, (g, v2, liq))[0]
+        t0 = int(np.where(m1.cal <= np.datetime64("2008-06-30"))[0][-1])
+        gx = [t for t in x if t <= t0]
+        cambiate = sum(not np.array_equal(x[t], y[t]) for t in x if t > t0)
+        controlla("niente futuro: " + nome, gx == [t for t in y if t <= t0] and all(np.array_equal(x[t], y[t]) for t in gx)
+                  and cambiate > 0, "%d decisioni prima del taglio uguali, %d dopo cambiate" % (len(gx), cambiate))
+    # la tabella mensile non deve contenere esiti non ancora finiti quando si studia a gennaio
+    mesi, X, y = tg.tabella_mensile(eco, (g, v, liq))
+    i = mesi.index("2007-11")
+    u = int(np.where(g.astype("datetime64[M]") == np.datetime64("2007-12"))[0][-1])
+    controlla("l'ultimo esito studiato a gennaio finisce entro il primo giorno dell'anno",
+              abs((v[u + 1] / v[int(np.where(g.astype('datetime64[M]') == np.datetime64('2007-11'))[0][-1]) + 1]
+                   - liq[u + 1] / liq[int(np.where(g.astype('datetime64[M]') == np.datetime64('2007-11'))[0][-1]) + 1]) - y[i]) < 1e-12)
+
+
 def prova_due_motori():
     m = mercato_finto(7)
     g = np.random.default_rng(0)
@@ -169,4 +199,5 @@ if __name__ == "__main__":
     prova_calcoli()
     prova_due_motori()
     prova_niente_futuro()
+    prova_terzo_giro()
     print("tutte le prove superate")
