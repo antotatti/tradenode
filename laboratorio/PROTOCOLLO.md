@@ -150,3 +150,21 @@ Aperto una volta sola alle 10:34 UTC, con il programma gia' congelato. **Nessuna
 - V14 e V23 non vanno avanti.
 - Il periodo 2021-2026 e' consumato. Una nuova idea si allena sul 2000-2020 e poi si giudica **solo in diretta**, su giorni dal 4 gennaio 2027 in poi.
 - Le versioni nuove si contano a partire dalla 30, e prima di provarle si scrive qui da dove vengono e perche' dovrebbero funzionare.
+
+## Terzo giro: un ingrediente nuovo (29 dicembre 2026, scritto prima di provarlo)
+
+**Errore da correggere.** I filtri di tendenza (V01, V10, V21) dimezzano i crolli, ma negli anni di salita escono per falsi allarmi e rientrano tardi. Guardano solo il prezzo, e il prezzo da solo non distingue uno spavento da una recessione.
+
+**Ingrediente nuovo.** I dati sull'economia americana, gratuiti e senza iscrizione (FRED, la banca dati della Federal Reserve di St. Louis). A fine mese si usa solo il dato del mese prima, l'unico gia' pubblicato.
+
+| N. | Versione | Perche' dovrebbe funzionare |
+| --- | --- | --- |
+| V30 | S&P 500 sempre investito, tranne quando a fine mese sono vere insieme due cose: prezzo sotto la media a 200 giorni **e** disoccupazione sopra la sua media a 12 mesi | uscire solo quando peggiora anche l'economia (idea pubblicata nel 2016 da Philosophical Economics, "growth-trend timing") |
+| V31 | V10 (3 settori migliori) con questo filtro al posto di quello semplice | stesso motivo |
+| V32 | **Algoritmo che impara** quando stare fuori dal mercato: studia tutti i mesi dal 1954 in poi con 7 informazioni (tendenza, andamento a 12 mesi, agitazione, disoccupazione, differenza tra tassi a 10 anni e 3 mesi, rischio di credito, inflazione), riparte ogni gennaio, resta fuori quando prevede un rendimento sotto la liquidita' | imparare da nove recessioni invece che da due |
+
+**Come si giudicano.** Stesso allenamento 2000-2020 e stesse quattro condizioni. Gli anni 2021-2026 non si possono usare per promuovere niente. In piu', per V30 c'e' un periodo che non abbiamo mai guardato: **l'S&P 500 dal 1949 al 1999**. Vale come esame nel passato, con le condizioni 1, 2 e 4. E' un esame piu' facile di quello del 2021-2026, perche' chi ha pubblicato l'idea aveva gia' studiato quegli anni: superarlo e' necessario, non sufficiente.
+
+Chi passa va in diretta dal 4 gennaio 2027, con soldi finti. Versioni provate in tutto: 32.
+
+**Limiti dichiarati.** La disoccupazione viene corretta di qualche decimo negli anni successivi e qui si usa la serie corretta. Prima del 2000 dell'indice esiste solo il prezzo di chiusura, quindi l'ordine si esegue alla chiusura del giorno dopo.
